@@ -81,8 +81,8 @@ export default function User() {
         <Image
           width={40}
           height={40}
-          src={profilePicture || "/empty-avatar.jpg"}
-          fallback="/empty-avatar.jpg"
+          src={profilePicture || "/loyaslastrologo.jpg"}
+          fallback="/loyaslastrologo.jpg"
           alt="Profile"
           style={{
             objectFit: "cover",
@@ -120,6 +120,21 @@ export default function User() {
           unCheckedChildren="No"
         />
       ),
+    },
+    {
+      title: "Alerts",
+      dataIndex: "alert",
+      align: "center",
+      width: 90,
+      render: (alert) => {
+        const count = alert ?? 0; // handles null & undefined
+
+        return count > 0 ? (
+          <Tag color="red">{count}</Tag>
+        ) : (
+          <Tag color="default">0</Tag>
+        );
+      },
     },
 
     {
@@ -427,8 +442,6 @@ const ViewUserModal = forwardRef((props, ref) => {
       setOpen(true);
     },
   }));
-
-  console.log("ViewUserModal data", data);
 
   return (
     <Modal

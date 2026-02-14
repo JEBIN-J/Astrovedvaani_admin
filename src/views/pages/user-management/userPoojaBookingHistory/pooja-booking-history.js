@@ -284,10 +284,8 @@ export default function UserPoojaBookingHistory({ user_id }) {
   //   useEffect(() => {
 
   //     servicesCategory.listCategory().then((res) => {
-  //       console.log("Category Data:", res?.data);
 
   //       const treeData = buildCategoryTree(res?.data);
-  //       console.log("Category Tree:", treeData);
 
   //       setCategory(treeData || []);
   //     });

@@ -50,6 +50,10 @@ export default function BlogCategory() {
   const [category, setCategory] = useState([]);
   const [qData, setQData] = useState({ page: 1, limit: 10 });
 
+  const constants = {
+    category: util.constants()?.GENERAL?.CATEGORY?.RELATED_TO || {},
+  };
+
   const addNewModalRef = useRef();
 
   const columns = [
@@ -64,8 +68,17 @@ export default function BlogCategory() {
       dataIndex: "name",
     },
 
-    
-
+    {
+      title: "Type",
+      dataIndex: "related_to",
+      render: (v) => {
+        const key =
+          Object.entries(constants.category).find(
+            ([, val]) => val === v,
+          )?.[0] || "-";
+        return key.replace(/_/g, " ");
+      },
+    },
 
     {
       title: "Action",
@@ -75,7 +88,7 @@ export default function BlogCategory() {
         <Space>
           <Popconfirm
             title="Are you sure to delete this?"
-             onConfirm={() => deleteData(row._id)}
+            onConfirm={() => deleteData(row._id)}
             okText="Yes"
             cancelText="No"
           >
@@ -90,7 +103,7 @@ export default function BlogCategory() {
             type="primary"
             size="small"
             icon={<EditOutlined />}
-             onClick={() => addNewModalRef.current.openForm(row)}
+            onClick={() => addNewModalRef.current.openForm(row)}
           />
         </Space>
       ),
@@ -151,12 +164,12 @@ export default function BlogCategory() {
   const tableProps = {
     bordered: true,
     loading,
-      title: () => (
+    title: () => (
       <Search
         {...{
           qData,
           setQData,
-          list,  
+          list,
         }}
       />
     ),
@@ -165,7 +178,6 @@ export default function BlogCategory() {
     footer: () => <Pagination {...{ qData, setQData }} />,
   };
 
-  
   useEffect(() => {
     list();
   }, [qData.page, qData.limit]);
@@ -222,22 +234,23 @@ export default function BlogCategory() {
         dataSource={data?.length ? data : []}
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
-      <AddForm ref={addNewModalRef} {...{ list }} />
+     <AddForm
+        ref={addNewModalRef}
+        list={list}
+        constants={constants}
+      />
     </Card>
   );
 }
 
-function Search({
-  qData,
-  setQData,
-  list,
-  
-}) {
+function Search({ qData, setQData, list }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
-      list();
-    }}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
       <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
@@ -259,7 +272,7 @@ function Search({
   );
 }
 
-const AddForm = forwardRef(({ list }, ref) => {
+const AddForm = forwardRef(({ list, constants }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
   const [ajxRequesting, setAjxRequesting] = useState(false);
@@ -304,6 +317,10 @@ const AddForm = forwardRef(({ list }, ref) => {
   };
 
   const save = () => {
+    if (!data.related_to) {
+      AntdMsg("Please select category type", "error");
+      return;
+    }
     if (data._id) {
       saveEdit();
     } else {
@@ -335,6 +352,23 @@ const AddForm = forwardRef(({ list }, ref) => {
         <Form layout="vertical">
           <Row gutter={20} style={{ marginTop: 20 }}>
             <Col span={12}>
+              <Form.Item label="Blog Type" required>
+                <Select
+                  placeholder="Select type"
+                  value={data.related_to}
+                  onChange={(v) =>
+                    setData((prev) => ({ ...prev, related_to: v }))
+                  }
+                >
+                  {Object.entries(constants.category).map(
+                    ([key, val]) => (
+                      <Select.Option key={val} value={val}>
+                        {key.replace(/_/g, " ")}
+                      </Select.Option>
+                    ),
+                  )}
+                </Select>
+              </Form.Item>
               <Form.Item label="Name">
                 <Input
                   value={data?.name}
@@ -356,8 +390,6 @@ const AddForm = forwardRef(({ list }, ref) => {
                 />
               </Form.Item>
             </Col>
-
-            
 
             {/* <Col span={24}>
               <Form.Item label="Upload Cover Image" >

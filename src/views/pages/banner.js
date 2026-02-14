@@ -516,8 +516,8 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                 <UploadImage
                   value={data?.imageUrl ? [{ url: data?.imageUrl }] : []} // wrap single value in array
                   count={1} // single file only
-                  requiredWidth={2048}
-                  requiredHeight={596}
+                  // requiredWidth={2048}
+                  // requiredHeight={596}
                   onChange={(v) =>
                     handleChange({
                       imageUrl: v?.[0]?.url || "", // store only first file's URL

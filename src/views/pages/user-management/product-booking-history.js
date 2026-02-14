@@ -30,6 +30,8 @@ import { useNavigate } from "react-router-dom";
 import util from "../../../utils/util";
 import TabPane from "antd/es/tabs/TabPane";
 import dayjs from "dayjs";
+import PriceBreakDown from "../common/priceBreakDown";
+
 // import AstrologerCard from "./AstrologerCard";
 const { SHOW_CHILD } = Cascader;
 const { RangePicker } = DatePicker;
@@ -142,6 +144,17 @@ export default function UserProductBooking({ user_id }) {
         return (
           <span>
             ₹{row?.price_snapshot?.final_price?.toLocaleString("en-IN") || 0}
+          </span>
+        );
+      },
+    },
+
+    {
+      title: "Paid Amount",
+      render: (v, row) => {
+        return (
+          <span>
+            ₹{row?.admin_price_helper?.wallet_debit_amount?.toLocaleString("en-IN") || 0}
           </span>
         );
       },
@@ -309,10 +322,8 @@ export default function UserProductBooking({ user_id }) {
   //   useEffect(() => {
 
   //     servicesCategory.listCategory().then((res) => {
-  //       console.log("Category Data:", res?.data);
 
   //       const treeData = buildCategoryTree(res?.data);
-  //       console.log("Category Tree:", treeData);
 
   //       setCategory(treeData || []);
   //     });
@@ -409,14 +420,12 @@ export default function UserProductBooking({ user_id }) {
                         <br />
                         {record?.review ? (
                           <Tooltip
-                            title={`${record?.review}${
-                              record?.rating ? ` (${record?.rating})` : ""
-                            }`}
+                            title={`${record?.review}${record?.rating ? ` (${record?.rating})` : ""
+                              }`}
                           >
                             <Text>
-                              {`${record?.review?.slice(0, 20)}${
-                                record?.review.length > 20 ? "..." : ""
-                              }`}
+                              {`${record?.review?.slice(0, 20)}${record?.review.length > 20 ? "..." : ""
+                                }`}
                               {record?.rating ? ` (${record?.rating})` : ""}
                             </Text>
                           </Tooltip>
@@ -454,67 +463,7 @@ export default function UserProductBooking({ user_id }) {
 
               {/* 3. Payment Details */}
               <TabPane tab="Payment Details" key="3">
-                <Card
-                  title="Payment Summary"
-                  bordered={false}
-                  style={{ marginTop: 1 }}
-                >
-                  <Row>
-                    <Col span={12}>
-                      <p>Product Price</p>
-                    </Col>
-                    <Col span={12} style={{ textAlign: "right" }}>
-                      ₹{record?.price_snapshot?.base_price || 0}
-                    </Col>
-
-                    <Col span={12}>
-                      <p>Tax ({record?.price_snapshot?.gst_percent || 0}%)</p>
-                    </Col>
-                    <Col span={12} style={{ textAlign: "right" }}>
-                      ₹{record?.price_snapshot?.gst_percent || 0}%
-                    </Col>
-
-                    <Col span={12}>
-                      <p>Discount</p>
-                    </Col>
-                    <Col
-                      span={12}
-                      style={{ textAlign: "right", color: "green" }}
-                    >
-                      -{record?.price_snapshot?.discount || 0}%
-                    </Col>
-
-                    <Col span={12}>
-                      <p>Payment Method</p>
-                    </Col>
-                     <Col span={12} style={{ textAlign: "right" }}>
-                      {Object.entries(paymentConstants?.METHOD || {}).find(
-                        ([key, val]) => val === record?.payment_method
-                      )?.[0] || "-"}
-                    </Col>
-                    <Col span={12}>
-                      <p>Payment Status</p>
-                    </Col>
-                    <Col span={12} style={{ textAlign: "right" }}>
-                      {Object.entries(paymentConstants?.STATUS || {}).find(
-                        ([key, val]) => val === record?.payment_status
-                      )?.[0] || "-"}
-                    </Col>
-                  </Row>
-
-                  <Divider />
-
-                  <Row>
-                    <Col span={12}>
-                      <h3>Total Payable</h3>
-                    </Col>
-                    <Col span={12} style={{ textAlign: "right" }}>
-                      <h3>
-                        ₹{(record?.total_payable || 0).toLocaleString("en-IN")}
-                      </h3>
-                    </Col>
-                  </Row>
-                </Card>
+                <PriceBreakDown {...{ record, paymentConstants }} />
               </TabPane>
 
               {/* 4. Shipping Details */}
@@ -540,17 +489,15 @@ export default function UserProductBooking({ user_id }) {
                     <Col span={24}>
                       <p>
                         <strong>Address:</strong>
-                        {`${record?.shipping_address?.line1 || ""}, ${
-                          record?.shipping_address?.line2 || ""
-                        }`}
+                        {`${record?.shipping_address?.line1 || ""}, ${record?.shipping_address?.line2 || ""
+                          }`}
                       </p>
                     </Col>
                     <Col span={24}>
                       <p>
                         <strong>City/State/Pincode:</strong>
-                        {`${record?.shipping_address?.city || ""}, ${
-                          record?.shipping_address?.state || ""
-                        }, ${record?.shipping_address?.pincode || ""}`}
+                        {`${record?.shipping_address?.city || ""}, ${record?.shipping_address?.state || ""
+                          }, ${record?.shipping_address?.pincode || ""}`}
                       </p>
                     </Col>
                     <Col span={12}>

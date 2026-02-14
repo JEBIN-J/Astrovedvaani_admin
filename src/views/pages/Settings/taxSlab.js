@@ -175,7 +175,7 @@ export default function TaxSlab() {
           >
             Back
           </Button>
-          Tax Slab
+          Wallet Gst
         </Space>
       }
       extra={
@@ -308,7 +308,7 @@ const AddForm = forwardRef(({ list }, ref) => {
   console.log("Pooja Data:", data);
   return (
     <Modal
-      title={data._id ? "Edit Tax Slab" : "Add Tax Slab"}
+      title={data._id ? "Edit Wallet Gst" : "Add Wallet Gst"}
       style={{ top: 20 }}
       open={open}
       onOk={save}

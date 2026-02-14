@@ -25,8 +25,8 @@ export default function UserDetail({ data }) {
                 <Image
                   width={150}
                   height={150}
-                  src={data?.profilePicture || "/empty-avatar.jpg"}
-                  fallback="/empty-avatar.jpg" // Safety if image URL is broken
+                  src={data?.profilePicture || "/loyaslastrologo.jpg"}
+                  fallback="/loyaslastrologo.jpg" // Safety if image URL is broken
                   alt="Profile Picture"
                   style={{
                     borderRadius: "50%",

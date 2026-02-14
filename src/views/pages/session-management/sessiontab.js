@@ -1,5 +1,7 @@
 import { Tabs, Card, Descriptions, Tag, Avatar, Row, Col, Tooltip } from "antd";
 import dayjs from "dayjs";
+import SessionChatHistory from "../../pages/common/sessionChatHistory";
+
 
 const { TabPane } = Tabs;
 
@@ -199,6 +201,11 @@ function SessionTabs({ data, constants }) {
             </Col>
           </Row>
         </Card>
+      </TabPane>
+      <TabPane tab="Chat History" key="4">
+        <SessionChatHistory
+          sessionId={data?._id}
+        />
       </TabPane>
     </Tabs>
   );

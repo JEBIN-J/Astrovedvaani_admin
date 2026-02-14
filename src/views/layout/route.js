@@ -36,7 +36,10 @@ import Testimonials from "../pages/Settings/testimonial";
 import Faq from "../pages/Settings/faq";
 import Coupon from "../pages/coupon";
 import HomeAstrologer from "../pages/Astrology-management/homeAstrologer";
-// import Support from '../pages/Settings/support';
+import GstSetting from "../pages/Settings/gstSetting";
+import AstrologyService from "../pages/Astrology-service/astrologyservice";
+
+import Support from "../pages/Settings/support";
 
 const roles = util.constants()?.USER?.ROLE || {};
 
@@ -189,6 +192,21 @@ const routes = [
         url: "/coupons",
         component: Coupon,
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
+    ],
+  },
+
+  {
+    title: "Astrology Service",
+    icon: CalendarOutlined,
+    url: "/astrology-service",
+    roles: [roles.SUPER_ADMIN, roles.ADMIN],
+    children: [
+      {
+        title: "Astrology Service",
+        icon: InsertRowRightOutlined,
+        url: "/",
+        component: AstrologyService,
       },
     ],
   },
@@ -353,13 +371,26 @@ const routes = [
       },
       // { title: 'Zodiac Sign', icon: InsertRowRightOutlined, url: '/zodiac-sign', component: ZodiacSign, roles: [roles.SUPER_ADMIN,roles.ADMIN], },
       {
-        title: "Tax Slab",
+        title: "Support",
         icon: InsertRowRightOutlined,
-        url: "/tax-slab",
-        component: TaxSlab,
-        roles: [roles.SUPER_ADMIN],
+        url: "/support",
+        component: Support,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
-      // { title: 'Support', icon: InsertRowRightOutlined, url: '/support', component: Support, roles: [roles.SUPER_ADMIN,], },
+      {
+        title: "Wallet Gst",
+        icon: InsertRowRightOutlined,
+        url: "/wallet-gst",
+        component: TaxSlab,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
+      {
+        title: "Gst Setting",
+        icon: InsertRowRightOutlined,
+        url: "/gst-setting",
+        component: GstSetting,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
     ],
   },
 ];
@@ -370,7 +401,7 @@ const filteredRoutes = routes
     children: r.children?.filter((c) => util.hasAccess(c.roles)) || undefined,
   }))
   .filter(
-    (r) => util.hasAccess(r.roles) || (r.children && r.children.length > 0)
+    (r) => util.hasAccess(r.roles) || (r.children && r.children.length > 0),
   );
 
 export default filteredRoutes;
