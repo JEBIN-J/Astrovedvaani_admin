@@ -48,7 +48,7 @@ export default function BlogCategory() {
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState([]);
   const [category, setCategory] = useState([]);
-  const [qData, setQData] = useState({ page: 1, limit: 10 });
+  const [qData, setQData] = useState({ page: 1, limit: 50 });
 
   const constants = {
     category: util.constants()?.GENERAL?.CATEGORY?.RELATED_TO || {},
@@ -378,7 +378,7 @@ const AddForm = forwardRef(({ list, constants }, ref) => {
               </Form.Item>
             </Col>
 
-            <Col span={24}>
+            {/* <Col span={24}>
               <Form.Item label="Description">
                 <Input.TextArea
                   value={data?.description}
@@ -389,7 +389,7 @@ const AddForm = forwardRef(({ list, constants }, ref) => {
                   rows={4}
                 />
               </Form.Item>
-            </Col>
+            </Col> */}
 
             {/* <Col span={24}>
               <Form.Item label="Upload Cover Image" >

@@ -38,8 +38,7 @@
     },
     "Tabs": {
       "colorBgContainer": "#1C3A70",
-      "colorPrimary": "black",
-     
+      "colorPrimary": "white",
       "inkBarColor": "red"
     },
     "Upload": {

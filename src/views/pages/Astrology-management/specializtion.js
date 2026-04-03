@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import {
   Table,
   Button,
@@ -13,6 +12,7 @@ import {
   Space,
   Tag,
   Modal,
+  Cascader,
   Select,
 } from "antd";
 import {
@@ -31,64 +31,62 @@ import {
 import servicesSpecializtion from "../../../services/specializtion";
 import Pagination from "../../components/Pagination";
 import { useNavigate } from "react-router-dom";
+// import UploadImage from '../../utils/UploadImage';
 import { AntdMsg } from "../../../utils/Antd";
-import util from "../../../utils/util";
+const { SHOW_CHILD } = Cascader;
 
 export default function Specialization() {
   const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState([]);
-  const [qData, setQData] = useState({ page: 1, limit: 10, search: "" });
-
-  const constants = {
-    specialization: util.constants()?.SPECIALIZATION?.RELATED_TO || {},
-  };
+  const [category, setCategory] = useState([]);
+  const [qData, setQData] = useState({ page: 1, limit: 10 });
 
   const addNewModalRef = useRef();
 
   const columns = [
     {
       title: "S.No",
-      render: (_, __, index) => index + 1,
-      width: 60,
+      dataIndex: "sno",
+      width: 50,
+      render: (text, record, index) => index + 1,
     },
     {
       title: "Name",
       dataIndex: "name",
     },
-    {
-      title: "Type",
-      dataIndex: "related_to",
-      render: (val) => {
-        const key =
-          Object.entries(constants.specialization).find(
-            ([, v]) => v === val
-          )?.[0] || "-";
-        return key.replace(/_/g, " ");
-      },
-    },
+    
+
     {
       title: "Active",
       dataIndex: "isActive",
-      render: (v) => (
-        <Tag color={v ? "green" : "red"}>{v ? "Yes" : "No"}</Tag>
+      render: (isActive, record) => (
+        <Tag color={isActive ? "green" : "red"}>{isActive ? "Yes" : "No"}</Tag>
       ),
     },
+
     {
       title: "Action",
-      width: 100,
-      fixed: "right",
-      render: (_, row) => (
+      dataIndex: "_id",
+      width: 80,
+      render: (v, row) => (
         <Space>
           <Popconfirm
-            title="Delete this specialization?"
+            title="Are you sure to delete this?"
             onConfirm={() => deleteData(row._id)}
+            okText="Yes"
+            cancelText="No"
           >
-            <Button danger size="small" icon={<DeleteOutlined />} />
+            <Button
+              type="primary"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+            />
           </Popconfirm>
-
           <Button
+            type="primary"
             size="small"
             icon={<EditOutlined />}
             onClick={() => addNewModalRef.current.openForm(row)}
@@ -98,33 +96,74 @@ export default function Specialization() {
     },
   ];
 
-  const list = () => {
+  function list() {
     setLoading(true);
     servicesSpecializtion
       .listSpecialization(qData)
       .then((res) => {
-        setData(res?.data?.map((v) => ({ ...v, key: v._id })) || []);
-        setQData((prev) => ({
-          ...prev,
-          page: res?.pagination?.currentPage || prev.page,
-          limit: res?.pagination?.pageSize || prev.limit,
-          total: res?.pagination?.totalItems || 0,
-        }));
+        setData(res?.data?.map((v) => ({ ...v, key: v._id })));
+        setQData({
+          ...qData,
+          limit: res?.pagination?.pageSize,
+          page: res?.pagination?.currentPage,
+          total: res?.pagination?.totalItems,
+        });
       })
-      .catch(() => message.error("Failed to fetch data"))
+      .catch(() => {
+        message.error("Failed to fetch data");
+      })
       .finally(() => setLoading(false));
-  };
+  }
 
   const deleteData = (id) => {
     servicesSpecializtion
       .delete(id)
       .then((res) => {
-        message.success(res?.message);
+        message.success(res?.message || "success");
         list();
         setSelected([]);
       })
-      .catch((err) => message.error(err?.message));
+      .catch((err) => {
+        message.error(err?.message);
+      });
   };
+
+  const activeHandler = (id) => {
+    servicesSpecializtion
+      .specializationToggle(id)
+      .then((res) => {
+        message.success(res?.message );
+        list();
+        setSelected([]);
+      })
+      .catch((err) => {
+        message.error(err?.message);
+      });
+  };
+
+  const tableColumns = columns.map((item) => ({ ...item, ellipsis: false }));
+
+  tableColumns[0].fixed = true;
+  tableColumns[tableColumns.length - 1].fixed = "right";
+
+  const tableProps = {
+    bordered: true,
+    loading,
+       title: () => (
+      <Search
+        {...{
+          qData,
+          setQData,
+          list,  
+        }}
+      />
+    ),
+    size: "small",
+    showHeader: true,
+    footer: () => <Pagination {...{ qData, setQData }} />,
+  };
+
+  
 
   useEffect(() => {
     list();
@@ -132,12 +171,13 @@ export default function Specialization() {
 
   return (
     <Card
+      bordered={false}
       size="small"
       title={
         <Space>
           <Button
-            danger
             type="dashed"
+            danger
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate(-1)}
           >
@@ -147,58 +187,68 @@ export default function Specialization() {
         </Space>
       }
       extra={
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => addNewModalRef.current.openForm()}
-        >
-          Add New
-        </Button>
+        <Row justify="end" gutter={12}>
+          <Col>
+            {selected.length > 0 && (
+              <Popconfirm
+                title="Are you sure to delete selected images?"
+                onConfirm={() => deleteData(selected)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Button type="primary" danger icon={<DeleteOutlined />}>
+                  Delete Selected
+                </Button>
+              </Popconfirm>
+            )}
+          </Col>
+          <Col>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => addNewModalRef.current.openForm()}
+            >
+              Add New
+            </Button>
+          </Col>
+        </Row>
       }
     >
       <Table
-        bordered
-        loading={loading}
-        columns={columns}
-        dataSource={data}
-        pagination={false}
-        title={() => (
-          <Search qData={qData} setQData={setQData} list={list} />
-        )}
-        footer={() => <Pagination qData={qData} setQData={setQData} />}
-        scroll={{ y: "calc(100vh - 340px)" }}
+        {...tableProps}
+        pagination={{ position: ["none"], pageSize: qData.limit }}
+        columns={tableColumns}
+        dataSource={data.length ? data : []}
+        scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
-
-      <AddForm
-        ref={addNewModalRef}
-        list={list}
-        constants={constants}
-      />
+      <AddForm ref={addNewModalRef} {...{ list }} />
     </Card>
   );
 }
 
-
-function Search({ qData, setQData, list }) {
+function Search({
+  qData,
+  setQData,
+  list,
+  
+}) {
   return (
-    <Form
-      onFinish={() => {
-        setQData((prev) => ({ ...prev, page: 1 }));
-        list();
-      }}
-    >
-      <Row gutter={12}>
+   <Form onSubmitCapture={() => {
+      qData.page=1 // Reset page on search
+      list();
+    }}>
+      <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
             placeholder="Search"
-            value={qData.search}
-            onChange={(e) =>
-              setQData({ ...qData, search: e.target.value })
-            }
+            value={qData.key}
+            onChange={(e) => setQData({ ...qData, search: e.target.value })}
             allowClear
           />
         </Col>
-        <Col>
+
+        {/* Search Button */}
+        <Col span={3}>
           <Button type="primary" htmlType="submit">
             Search
           </Button>
@@ -209,85 +259,123 @@ function Search({ qData, setQData, list }) {
 }
 
 
-const AddForm = forwardRef(({ list, constants }, ref) => {
+const AddForm = forwardRef(({ list }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [ajxRequesting, setAjxRequesting] = useState(false);
 
   useImperativeHandle(ref, () => ({
-    openForm(row) {
-      setData(row ? { ...row } : {});
+    openForm(dt) {
       setOpen(true);
+      setData(dt ? { ...dt } : {});
     },
   }));
 
-  const save = () => {
+  const handleChange = (value) => setData((prev) => ({ ...prev, ...value }));
 
-    setLoading(true);
-    const api = data._id
-      ? servicesSpecializtion.updateSpecialization(data._id, data)
-      : servicesSpecializtion.addSpecialization(data);
-
-    api
+  const saveAdd = () => {
+    setAjxRequesting(true);
+    servicesSpecializtion
+      .addSpecialization(data)
       .then((res) => {
-        AntdMsg(res.message);
+        AntdMsg(res.message );
         list();
         setOpen(false);
       })
-      .catch((err) => AntdMsg(err.message, "error"))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        AntdMsg(err.message, "error");
+      })
+      .finally(() => setAjxRequesting(false));
+  };
+
+  const saveEdit = () => {
+    setAjxRequesting(true);
+    servicesSpecializtion
+      .updateSpecialization(data._id, data)
+      .then((res) => {
+        AntdMsg(res.message || "success");
+        list();
+        setOpen(false);
+      })
+      .catch((err) => {
+        AntdMsg(err.message, "error");
+      })
+      .finally(() => setAjxRequesting(false));
+  };
+
+  const save = () => {
+    if (data._id) {
+      saveEdit();
+    } else {
+      saveAdd();
+    }
   };
 
   return (
     <Modal
-      open={open}
       title={data._id ? "Edit Specialization" : "Add Specialization"}
-      onCancel={() => setOpen(false)}
+      style={{ top: 20 }}
+      open={open}
       onOk={save}
-      confirmLoading={loading}
+      okButtonProps={{ disabled: ajxRequesting }}
+      onCancel={() => setOpen(false)}
       destroyOnClose
+      maskClosable={false}
       width={500}
+      footer={[
+        <Button key="cancel" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>,
+        <Button key="save" type="primary" onClick={save}>
+          Save
+        </Button>,
+      ]}
     >
-      <Spin spinning={loading}>
+      <Spin spinning={ajxRequesting}>
         <Form layout="vertical">
-          <Form.Item label="Specialization Type" required>
-            <Select
-              placeholder="Select type"
-              value={data.related_to}
-              onChange={(v) =>
-                setData((prev) => ({ ...prev, related_to: v }))
-              }
-            >
-              {Object.entries(constants.specialization).map(
-                ([key, val]) => (
-                  <Select.Option key={val} value={val}>
-                    {key.replace(/_/g, " ")}
-                  </Select.Option>
-                )
-              )}
-            </Select>
-          </Form.Item>
+          <Row gutter={20} style={{ marginTop: 20 }}>
+            <Col span={24}>
+              <Form.Item label="Name">
+                <Input
+                  value={data?.name}
+                  onChange={(e) => handleChange({ name: e.target.value })}
+                  placeholder=""
+                />
+              </Form.Item>
+            </Col>
 
-          <Form.Item label="Name">
-            <Input
-              value={data.name}
-              onChange={(e) =>
-                setData((prev) => ({ ...prev, name: e.target.value }))
-              }
-            />
-          </Form.Item>
+             <Col span={24}>
+                    <Form.Item label="Is Active">
+                      <Select
+                        // mode="multiple"
+                        value={data?.isActive}
+                        onChange={(value) =>
+                          setData({ ...data, isActive: value })
+                        }
+                      >
+                        <Select.Option value={true}>Yes</Select.Option>
+                        <Select.Option value={false}>No</Select.Option>
+                      </Select>
+                    </Form.Item>
+                  </Col>
 
-          <Form.Item label="Is Active">
-            <Select
-              value={data.isActive}
-              onChange={(v) =>
-                setData((prev) => ({ ...prev, isActive: v }))
-              }
-            >
-              <Select.Option value={true}>Yes</Select.Option>
-              <Select.Option value={false}>No</Select.Option>
-            </Select>
-          </Form.Item>
+            {/* <Col span={24}>
+              <Form.Item label="Upload Cover Image">
+                <UploadImage
+                  value={(data?.image_urls || []).map((url) => ({ url }))}
+                  count={7}
+                  onChange={(v) =>
+                    handleChange({
+                      image_urls: v.map((img) => img.url),
+                    })
+                  }
+                  listType="picture-card"
+                />
+              </Form.Item>
+            </Col> */}
+
+           
+          </Row>
         </Form>
       </Spin>
     </Modal>

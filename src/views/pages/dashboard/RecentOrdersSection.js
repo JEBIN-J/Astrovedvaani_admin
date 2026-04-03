@@ -55,10 +55,7 @@ const OrderList = ({ orders, status }) => (
       <List.Item>
         <List.Item.Meta
           avatar={
-            <Avatar
-              src={item?.userProfilePic || undefined}
-              size={40}
-            >
+            <Avatar src={item?.userProfilePic || undefined} size={40}>
               {!item?.userProfilePic && item?.user?.[0]}
             </Avatar>
           }
@@ -83,7 +80,7 @@ const OrderList = ({ orders, status }) => (
         {item?.productImage && (
           <Image
             // shape="square"
-            style={{objectFit:"contain"}}
+            style={{ objectFit: "contain" }}
             width={50}
             height={50}
             src={item?.productImage}
@@ -123,26 +120,19 @@ const RecentOrdersSection = ({ orders }) => {
 
       {/* TABS FOR ORDERS */}
       <Tabs
+        type="card"
         style={{ marginTop: 16 }}
         items={[
           {
             key: "pending",
             label: `Pending (${safeNum(pending?.count)})`,
-            children: (
-              <OrderList
-                orders={pending?.orders}
-                status="Pending"
-              />
-            ),
+            children: <OrderList orders={pending?.orders} status="Pending" />,
           },
           {
             key: "completed",
             label: `Completed (${safeNum(completed?.count)})`,
             children: (
-              <OrderList
-                orders={completed?.orders}
-                status="Completed"
-              />
+              <OrderList orders={completed?.orders} status="Completed" />
             ),
           },
         ]}

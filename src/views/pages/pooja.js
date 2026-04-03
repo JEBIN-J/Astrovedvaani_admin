@@ -43,6 +43,7 @@ import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import util from "../../utils/util";
 import { AntdMsg } from "../../utils/Antd";
+import servicesTaxSlab from "../../services/taxSlab";
 
 import UploadImage from "../../utils/UploadImage";
 const { SHOW_CHILD } = Cascader;
@@ -286,10 +287,12 @@ export default function Pooja() {
 
 function Search({ qData, setQData, list }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
-      list();
-    }}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
       <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
@@ -315,6 +318,7 @@ const AddForm = forwardRef(({ list }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
   const [ajxRequesting, setAjxRequesting] = useState(false);
+  const [gstSlab, setGstSlab] = useState([]);
 
   useImperativeHandle(ref, () => ({
     openForm(dt) {
@@ -324,6 +328,17 @@ const AddForm = forwardRef(({ list }, ref) => {
   }));
 
   const handleChange = (value) => setData((prev) => ({ ...prev, ...value }));
+
+  useEffect(() => {
+    servicesTaxSlab
+      .listTaxSlab({ limit: 10, page: 1 })
+      .then((res) => {
+        setGstSlab(res?.data || []);
+      })
+      .catch((err) => {
+        message.error("Failed to fetch GST Slabs");
+      });
+  }, []);
 
   const saveAdd = () => {
     setAjxRequesting(true);
@@ -425,15 +440,15 @@ const AddForm = forwardRef(({ list }, ref) => {
 
             <Col span={12}>
               <Form.Item label="GST Percent">
-                <Input
-                  type="number"
+                <Select
+                  style={{ width: "100%" }}
                   value={data?.gst_percent}
-                  onChange={(e) =>
-                    handleChange({
-                      gst_percent: Number(util.handleInteger(e.target.value)),
-                    })
-                  }
-                  placeholder="12"
+                  onChange={(value) => handleChange({ gst_percent: value })}
+                  placeholder="Select GST Percent"
+                  options={(gstSlab || []).map((cat) => ({
+                    label: cat.rate + "%",
+                    value: cat.rate,
+                  }))}
                 />
               </Form.Item>
             </Col>

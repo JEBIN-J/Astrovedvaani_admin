@@ -54,7 +54,7 @@ export default function Blogs() {
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState([]);
   const [categoryList, setCategoryList] = useState([]);
-  const [qData, setQData] = useState({ page: 1, limit: 10 });
+  const [qData, setQData] = useState({ page: 1, limit: 50 });
 
   const addNewModalRef = useRef();
 
@@ -202,10 +202,10 @@ export default function Blogs() {
   }, [qData.page, qData.limit]);
 
   useEffect(() => {
-    servicesCategory.listCategory().then((res) => {
+    servicesCategory.listCategory({limit: 50}).then((res) => {
       setCategoryList(res?.categories);
     });
-  }, []);
+  }, [qData.page, qData.limit]);
 
   return (
     <Card
@@ -266,10 +266,12 @@ export default function Blogs() {
 
 function Search({ qData, setQData, list }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
-      list();
-    }}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
       <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
@@ -295,6 +297,7 @@ const AddForm = forwardRef(({ list, categoryList }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
   const [ajxRequesting, setAjxRequesting] = useState(false);
+  const blogType = util.constants()?.GENERAL?.CATEGORY?.RELATED_TO;
 
   useImperativeHandle(ref, () => ({
     openForm(dt) {
@@ -379,15 +382,32 @@ const AddForm = forwardRef(({ list, categoryList }, ref) => {
               </Form.Item>
             </Col>
 
+            <Col span={12}>
+              <Form.Item label="Blog Type" required>
+                <Select
+                  value={data?.related_to}
+                  onChange={(value) => handleChange({ related_to: value , category: undefined})}
+                  placeholder="Select blog type"
+                  options={[
+                    { label: "Blog", value: blogType?.BLOG },
+                    { label: "News", value: blogType?.NEWS },
+                    // { label: "Blog", value: "BLOG" },
+                    // { label: "News", value: "NEWS" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+
             {/* Category */}
             <Col span={12}>
               <Form.Item label="Choose Category" required>
                 <Select
+                  disabled={!data?.related_to}
                   style={{ width: "100%" }}
                   value={data?.category}
                   onChange={(value) => handleChange({ category: value })}
                   placeholder="Choose category"
-                  options={(categoryList || []).map((cat) => ({
+                  options={(categoryList || []).filter((cat) => cat.related_to == data.related_to).map((cat) => ({
                     label: cat.name,
                     value: cat._id || cat.id,
                   }))}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Row, Col, Layout, theme, Button } from "antd";
+import { Row, Col, Layout, theme, Button , Flex, Typography} from "antd";
 import { Routes, Route } from "react-router-dom";
 import Menu from "./Menu";
 import routes from "./route";
@@ -26,6 +26,7 @@ convertMultiToSingle([...routes]);
 export default function MyLayout() {
     const [collapsed, setCollapsed] = useState(false);
     const { token: { colorBgContainer } } = theme.useToken();
+    const { Text, Link } = Typography;
 
     return (
         <>
@@ -60,6 +61,10 @@ export default function MyLayout() {
                             <Route path={'/password'} element={<ChangePassword />} />
                         </Routes>
                     </Layout.Content>
+                     <Layout.Footer>
+                        <Flex justify="center" align="center"> © 2026-2030 Kundli Marg. All rights reserved. Nexthikes It Solutions </Flex>
+                    </Layout.Footer>
+
                 </Layout>
             </Layout>
         </>

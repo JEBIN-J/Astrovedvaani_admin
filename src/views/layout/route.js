@@ -38,6 +38,7 @@ import Coupon from "../pages/coupon";
 import HomeAstrologer from "../pages/Astrology-management/homeAstrologer";
 import GstSetting from "../pages/Settings/gstSetting";
 import AstrologyService from "../pages/Astrology-service/astrologyservice";
+import RechargeCard from "../pages/card-management/rechargeCard";
 
 import Support from "../pages/Settings/support";
 
@@ -207,6 +208,7 @@ const routes = [
         icon: InsertRowRightOutlined,
         url: "/",
         component: AstrologyService,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
     ],
   },
@@ -215,14 +217,14 @@ const routes = [
     title: "Services Management",
     icon: CalendarOutlined,
     url: "/services",
-    roles: [roles.SUPER_ADMIN],
+    roles: [roles.SUPER_ADMIN, roles.ADMIN],
     children: [
       {
         title: "Services",
         icon: InsertRowRightOutlined,
         url: "/",
         component: Services,
-        roles: [roles.SUPER_ADMIN],
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
     ],
   },
@@ -317,6 +319,22 @@ const routes = [
         url: "/",
         component: Gift,
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
+    ],
+  },
+
+   {
+    title: "Recharge Card Management",
+    icon: CalendarOutlined,
+    url: "/recharge-card",
+    roles: [roles.SUPER_ADMIN, roles.ADMIN],
+    children: [
+      {
+        title: "Recharge Cards",
+        icon: InsertRowRightOutlined,
+        url: "/",
+        component: RechargeCard,
+         roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
     ],
   },

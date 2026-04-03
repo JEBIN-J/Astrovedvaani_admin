@@ -42,9 +42,11 @@ import dayjs from "dayjs";
 import AstrologerCard from "./AstrologerCard";
 import Expand from "./expandPoojaBooking";
 import ExpandPoojaBooking from "./expandPoojaBooking";
+// import { exportPoojaBookingsToExcel } from "../../../utils/AllExport/exportPoojaBookingsToExcel";
 const { SHOW_CHILD } = Cascader;
 
 const { Title, Text } = Typography;
+const { RangePicker } = DatePicker;
 
 export default function PoojaBooking() {
   const navigate = useNavigate();
@@ -53,13 +55,13 @@ export default function PoojaBooking() {
   const [selected, setSelected] = useState([]);
   const [astrologers, setAstrologers] = useState([]);
   const [astrologerConstants, setAstrologerConstants] = useState(
-    util.constants()?.USER?.ROLE || {}
+    util.constants()?.USER?.ROLE || {},
   );
   const [bookingConstants, setBookingConstants] = useState(
-    util.constants()?.ORDER || {}
+    util.constants()?.ORDER || {},
   );
   const [paymentConstants, setPaymentConstants] = useState(
-    util.constants()?.PAYMENT || {}
+    util.constants()?.PAYMENT || {},
   );
   const [qData, setQData] = useState({ page: 1, limit: 10 });
 
@@ -67,14 +69,10 @@ export default function PoojaBooking() {
   const assignedAstrologerModalRef = useRef();
 
   const BOOKINGH_STATUS = [
-    { label: "PLACED", value: bookingConstants?.STATUS?.PLACED },
-    { label: "PROCESSING", value: bookingConstants?.STATUS?.PROCESSING },
-    { label: "SHIPPED", value: bookingConstants?.STATUS?.SHIPPED },
-    { label: "DELIVERED", value: bookingConstants?.STATUS?.DELIVERED },
+    { label: "COMPLETED", value: bookingConstants?.STATUS?.COMPLETED },
     { label: "CANCELLED", value: bookingConstants?.STATUS?.CANCELLED },
     { label: "PENDING", value: bookingConstants?.STATUS?.PENDING },
   ];
-
   const PAYMENT_STATUS = [
     { label: "PENDING", value: paymentConstants?.STATUS?.PENDING },
     { label: "PAID", value: paymentConstants?.STATUS?.PAID },
@@ -209,7 +207,6 @@ export default function PoojaBooking() {
           </Popconfirm> */}
           <Button
             type="primary"
-           
             size="small"
             icon={<EditOutlined />}
             onClick={() => addNewModalRef.current.openForm(row)}
@@ -242,7 +239,7 @@ export default function PoojaBooking() {
     servicesPoojaBooking
       .delete(id)
       .then((res) => {
-        message.success(res?.message);
+        message.success(res?.message || "success");
         list();
         setSelected([]);
       })
@@ -280,8 +277,6 @@ export default function PoojaBooking() {
     footer: () => <Pagination {...{ qData, setQData }} />,
   };
 
- 
-
   useEffect(() => {
     list();
   }, [qData.page, qData.limit]);
@@ -294,6 +289,71 @@ export default function PoojaBooking() {
       })
       .catch((err) => {});
   }, []);
+
+  const exportToCSV = () => {
+    if (!data.length) {
+      message.warning("No data to export");
+      return;
+    }
+
+    const headers = [
+      "Pooja Name",
+      "User Name",
+      "Order Date",
+      "Total Amount",
+      "Booking Status",
+      "Payment Status",
+      "Astrologer Assigned",
+    ];
+
+    const rows = data.map((row) => {
+      // Booking Status label
+      let bookingStatus = "-";
+      for (let key in bookingConstants?.STATUS) {
+        if (bookingConstants?.STATUS[key] === row?.booking_status) {
+          bookingStatus = key;
+          break;
+        }
+      }
+
+      // Payment Status label
+      let paymentStatus = "-";
+      for (let key in paymentConstants?.STATUS) {
+        if (paymentConstants?.STATUS[key] === row?.payment_status) {
+          paymentStatus = key;
+          break;
+        }
+      }
+
+      return [
+        row?.pooja?.name || "-",
+        row?.user?.name || "-",
+        row?.createdAt ? dayjs(row.createdAt).format("DD MMM YYYY") : "-",
+        row?.price_snapshot?.final_price || 0,
+        bookingStatus,
+        paymentStatus,
+        row?.astrologer ? "Yes" : "No",
+      ];
+    });
+
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.setAttribute("download", `pooja_booking_${Date.now()}.csv`);
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <Card
@@ -314,6 +374,16 @@ export default function PoojaBooking() {
       }
       extra={
         <Row justify="end" gutter={12}>
+          {/* <Col>
+            <button
+              onClick={() =>
+                exportPoojaBookingsToExcel(data || [], paymentConstants)
+              }
+            >
+              Download Excel
+            </button>
+          </Col> */}
+
           <Col>
             {selected.length > 0 && (
               <Popconfirm
@@ -328,15 +398,6 @@ export default function PoojaBooking() {
               </Popconfirm>
             )}
           </Col>
-          {/* <Col>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => addNewModalRef.current.openForm()}
-            >
-              Add New
-            </Button>
-          </Col> */}
         </Row>
       }
     >
@@ -348,7 +409,7 @@ export default function PoojaBooking() {
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
         expandable={{
           expandedRowRender: (record) => (
-           <ExpandPoojaBooking {...{record, paymentConstants}}/>
+            <ExpandPoojaBooking {...{ record, paymentConstants }} />
           ),
 
           rowExpandable: (record) => true, // Optional condition if you want to restrict expansion
@@ -369,11 +430,24 @@ export default function PoojaBooking() {
 
 function Search({ qData, setQData, list, BOOKINGH_STATUS, PAYMENT_STATUS }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
-      list();
-    }}>
-      <Row gutter={12}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
+      {/* <Row gutter={12}> */}
+
+      <Row gutter={[12, 12]}>
+        <Col span={6}>
+          <Input
+            placeholder="Search by name  "
+            value={qData.key}
+            onChange={(e) => setQData({ ...qData, search: e.target.value })}
+            allowClear
+          />
+        </Col>
+
         {/* Payment Status Filter */}
         <Col span={6}>
           <Select
@@ -412,6 +486,47 @@ function Search({ qData, setQData, list, BOOKINGH_STATUS, PAYMENT_STATUS }) {
           </Select>
         </Col>
 
+        {/* Date wise filter */}
+        <Col span={6}>
+          <RangePicker
+            style={{ width: "100%" }}
+            placeholder={["Order Start", "Order End"]}
+            value={[
+              qData.pooja_start_date ? dayjs(qData.pooja_start_date) : null,
+              qData.pooja_end_date ? dayjs(qData.pooja_end_date) : null,
+            ]}
+            onChange={(dates, dateStrings) =>
+              setQData({
+                ...qData,
+                pooja_start_date: dateStrings?.[0] || null,
+                pooja_end_date: dateStrings?.[1] || null,
+              })
+            }
+            format="YYYY-MM-DD"
+            allowClear
+          />
+        </Col>
+
+        <Col span={6}>
+          <RangePicker
+            style={{ width: "100%" }}
+            placeholder={["Schedule Start", "Schedule End"]}
+            value={[
+              qData.booking_start_date ? dayjs(qData.booking_start_date) : null,
+              qData.booking_end_date ? dayjs(qData.booking_end_date) : null,
+            ]}
+            onChange={(dates, dateStrings) =>
+              setQData({
+                ...qData,
+                booking_start_date: dateStrings?.[0] || null,
+                booking_end_date: dateStrings?.[1] || null,
+              })
+            }
+            format="YYYY-MM-DD"
+            allowClear
+          />
+        </Col>
+
         {/* Search Button */}
         <Col span={3}>
           <Button type="primary" htmlType="submit">
@@ -423,133 +538,143 @@ function Search({ qData, setQData, list, BOOKINGH_STATUS, PAYMENT_STATUS }) {
   );
 }
 
-const AddForm = forwardRef(({ list, BOOKINGH_STATUS }, ref) => {
-  const [open, setOpen] = useState(false);
-  const [data, setData] = useState({});
-  const [ajxRequesting, setAjxRequesting] = useState(false);
+const AddForm = forwardRef(
+  ({ list, BOOKINGH_STATUS, bookingConstants }, ref) => {
+    const [open, setOpen] = useState(false);
+    const [data, setData] = useState({});
+    const [ajxRequesting, setAjxRequesting] = useState(false);
 
-  useImperativeHandle(ref, () => ({
-    openForm(dt) {
-      setOpen(true);
-      setData(dt ? { ...dt, booking_id: dt._id } : {});
-    },
-  }));
+    useImperativeHandle(ref, () => ({
+      openForm(dt) {
+        setOpen(true);
+        setData(dt ? { ...dt, booking_id: dt._id } : {});
+      },
+    }));
 
-  const handleChange = (value) => setData((prev) => ({ ...prev, ...value }));
+    const handleChange = (value) => setData((prev) => ({ ...prev, ...value }));
 
-  // const saveAdd = () => {
-  //   setAjxRequesting(true);
-  //   servicesPoojaBooking
-  //     .addPooja(data)
-  //     .then((res) => {
-  //       AntdMsg(res.message);
-  //       list();
-  //       setOpen(false);
-  //     })
-  //     .catch((err) => {
-  //       AntdMsg(err.message, "error");
-  //     })
-  //     .finally(() => setAjxRequesting(false));
-  // };
+    // const saveAdd = () => {
+    //   setAjxRequesting(true);
+    //   servicesPoojaBooking
+    //     .addPooja(data)
+    //     .then((res) => {
+    //       AntdMsg(res.message);
+    //       list();
+    //       setOpen(false);
+    //     })
+    //     .catch((err) => {
+    //       AntdMsg(err.message, "error");
+    //     })
+    //     .finally(() => setAjxRequesting(false));
+    // };
 
-  const saveEdit = () => {
-    setAjxRequesting(true);
-    servicesPoojaBooking
-      .updateAstrologer({
-        booking_status: data?.booking_status,
-        admin_remarks: data?.admin_remarks,
-        scheduled_at: data?.scheduled_at,
-        booking_id: data?.booking_id,
-      })
-      .then((res) => {
-        AntdMsg(res.message);
-        list();
-        setOpen(false);
-      })
-      .catch((err) => {
-        AntdMsg(err.message, "error");
-      })
-      .finally(() => setAjxRequesting(false));
-  };
+    const saveEdit = () => {
+      setAjxRequesting(true);
+      servicesPoojaBooking
+        .updateAstrologer({
+          booking_status: data?.booking_status,
+          admin_remarks: data?.admin_remarks,
+          scheduled_at: data?.scheduled_at,
+          booking_id: data?.booking_id,
+        })
+        .then((res) => {
+          AntdMsg(res.message || "success");
+          list();
+          setOpen(false);
+        })
+        .catch((err) => {
+          AntdMsg(err.message, "error");
+        })
+        .finally(() => setAjxRequesting(false));
+    };
 
-  const save = () => {
-    if (data._id) {
-      saveEdit();
-    } else {
-      // saveAdd();
-    }
-  };
+    const save = () => {
+      if (data._id) {
+        saveEdit();
+      } else {
+        // saveAdd();
+      }
+    };
 
-  return (
-    <Modal
-      title={data._id ? "Edit Pooja Booking" : "Add Pooja Booking"}
-      style={{ top: 20 }}
-      open={open}
-      onOk={save}
-      okButtonProps={{ disabled: ajxRequesting }}
-      onCancel={() => setOpen(false)}
-      destroyOnClose
-      maskClosable={false}
-      width={800}
-      footer={[
-        <Button key="cancel" onClick={() => setOpen(false)}>
-          Cancel
-        </Button>,
-        <Button key="save" type="primary" onClick={save}>
-          Save
-        </Button>,
-      ]}
-    >
-      <Spin spinning={ajxRequesting}>
-        <Form layout="vertical">
-          <Row gutter={20} style={{ marginTop: 20 }}>
-            {/* Existing fields here */}
+    return (
+      <Modal
+        title={data._id ? "Edit Pooja Booking" : "Add Pooja Booking"}
+        style={{ top: 20 }}
+        open={open}
+        onOk={save}
+        okButtonProps={{ disabled: ajxRequesting }}
+        onCancel={() => setOpen(false)}
+        destroyOnClose
+        maskClosable={false}
+        width={800}
+        footer={[
+          <Button key="cancel" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>,
+          <Button key="save" type="primary" onClick={save}>
+            Save
+          </Button>,
+        ]}
+      >
+        <Spin spinning={ajxRequesting}>
+          <Form layout="vertical">
+            <Row gutter={20} style={{ marginTop: 20 }}>
+              {/* Existing fields here */}
 
-            <Col span={12}>
-              <Form.Item label="Booking Status">
-                <Select
-                  value={data?.booking_status}
-                  onChange={(value) => handleChange({ booking_status: value })}
-                  placeholder="Select Status"
-                  options={BOOKINGH_STATUS || []}
-                ></Select>
-              </Form.Item>
-            </Col>
+              <Col span={12}>
+                <Form.Item label="Booking Status">
+                  <Select
+                    value={
+                      data?.booking_status === bookingConstants?.STATUS?.PLACED
+                        ? "PLACED"
+                        : data?.booking_status
+                    }
+                    onChange={(value) =>
+                      handleChange({ booking_status: value })
+                    }
+                    placeholder="Select Status"
+                    options={BOOKINGH_STATUS || []}
+                  ></Select>
+                </Form.Item>
+              </Col>
 
-            <Col span={12}>
-              <Form.Item label="Scheduled At">
-                <DatePicker
-                  showTime
-                  style={{ width: "100%" }}
-                  value={data?.scheduled_at ? dayjs(data?.scheduled_at) : null}
-                  onChange={(date) =>
-                    handleChange({
-                      scheduled_at: date ? date.toISOString() : null,
-                    })
-                  }
-                  placeholder="Select date and time"
-                />
-              </Form.Item>
-            </Col>
+              <Col span={12}>
+                <Form.Item label="Scheduled At">
+                  <DatePicker
+                    showTime
+                    style={{ width: "100%" }}
+                    value={
+                      data?.scheduled_at ? dayjs(data?.scheduled_at) : null
+                    }
+                    onChange={(date) =>
+                      handleChange({
+                        scheduled_at: date ? date.toISOString() : null,
+                      })
+                    }
+                    placeholder="Select date and time"
+                  />
+                </Form.Item>
+              </Col>
 
-            <Col span={24}>
-              <Form.Item label="Admin Remarks">
-                <Input.TextArea
-                  value={data?.admin_remarks}
-                  onChange={(e) =>
-                    handleChange({ admin_remarks: e.target.value })
-                  }
-                  placeholder="Add your remarks"
-                  rows={3}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
-      </Spin>
-    </Modal>
-  );
-});
+              <Col span={24}>
+                <Form.Item label="Admin Remarks">
+                  <Input.TextArea
+                    value={data?.admin_remarks}
+                    onChange={(e) =>
+                      handleChange({ admin_remarks: e.target.value })
+                    }
+                    placeholder="Add your remarks"
+                    rows={3}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Form>
+        </Spin>
+      </Modal>
+    );
+  },
+);
 
 const AsignAstrologerForm = forwardRef(({ list, astrologers }, ref) => {
   const [open, setOpen] = useState(false);
@@ -562,7 +687,7 @@ const AsignAstrologerForm = forwardRef(({ list, astrologers }, ref) => {
       setAsignData(
         dt
           ? { booking_id: dt?._id, astrologer_user_id: dt?.astrologer?._id }
-          : {}
+          : {},
       );
     },
   }));
@@ -572,7 +697,7 @@ const AsignAstrologerForm = forwardRef(({ list, astrologers }, ref) => {
     servicesPoojaBooking
       .asignAstrologer(asignData)
       .then((res) => {
-        AntdMsg(res.message);
+        AntdMsg(res.message || "success");
         list();
         setOpen(false);
       })

@@ -754,6 +754,20 @@ const AddForm = forwardRef(
                       />
                     </Form.Item>
                   </Col>
+
+                   <Col span={12}>
+                    <Form.Item label="Password">
+                      <Input.Password
+                        placeholder="Password"
+                        autoComplete="new-password"
+                        value={data?.password}
+                        onChange={(e) =>
+                          setData({ ...data, password: e.target.value })
+                        }
+                      />
+                    </Form.Item>
+                  </Col>  
+
                   <Col span={24}>
                     <Form.Item label="Is Online" valuePropName="checked">
                       <Switch

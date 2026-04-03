@@ -427,7 +427,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                       optionFilterProp: ['label',],
                     }}
                     placeholder="Select blog"
-                    value={data?.redirectId}
+                    value={data?.redirectData?.title}
                     onChange={(value) => handleChange({ redirectId: value })}
                     options={(blog || []).map((b) => ({
                       label: b?.label,
@@ -448,7 +448,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                       optionFilterProp: ['label',],
                     }}
                     placeholder="Select product"
-                    value={data?.redirectId}
+                    value={data?.redirectData?.name}
                     onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
                     options={(product || []).map((b) => ({
                       label: b?.label,
@@ -469,7 +469,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                       optionFilterProp: ['label',],
                     }}
                     placeholder="Select astrologer"
-                    value={data?.redirectId}
+                    value={data?.redirectData?._id}
                     onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
                     options={(astrologer || []).map((b) => ({
                       label: b?.label,
@@ -490,7 +490,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                       optionFilterProp: ['label',],
                     }}
                     placeholder="Select pooja"
-                    value={data?.redirectId}
+                    value={data?.redirectData?.name}
                     onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
                     options={(pooja || []).map((b) => ({
                       label: b?.label,
