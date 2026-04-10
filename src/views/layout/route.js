@@ -39,8 +39,10 @@ import HomeAstrologer from "../pages/Astrology-management/homeAstrologer";
 import GstSetting from "../pages/Settings/gstSetting";
 import AstrologyService from "../pages/Astrology-service/astrologyservice";
 import RechargeCard from "../pages/card-management/rechargeCard";
+import RateRequest from "../pages/Astrology-management/raterequest";
 
 import Support from "../pages/Settings/support";
+import { Rate } from "antd";
 
 const roles = util.constants()?.USER?.ROLE || {};
 
@@ -127,6 +129,13 @@ const routes = [
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
         component: HomeAstrologer,
       },
+      {
+        title: "Rate Request",
+        icon: InsertRowRightOutlined,
+        url: "/rate-request",
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
+        component: RateRequest,
+      }
     ],
   },
 

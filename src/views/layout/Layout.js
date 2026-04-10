@@ -61,8 +61,16 @@ export default function MyLayout() {
                             <Route path={'/password'} element={<ChangePassword />} />
                         </Routes>
                     </Layout.Content>
-                     <Layout.Footer>
-                        <Flex justify="center" align="center"> © 2026-2030 Kundli Marg. All rights reserved. Nexthikes It Solutions </Flex>
+                     <Layout.Footer
+                        style={{
+                            bottom: 0,
+                            left: collapsed?80:250,
+                            right: 0,
+                            textAlign: "center",
+                            background: "#fff",
+                            position: "fixed",
+                        }}>
+                        © 2026-2030 Kundli Marg. All rights reserved. Nexthikes It Solutions 
                     </Layout.Footer>
 
                 </Layout>
