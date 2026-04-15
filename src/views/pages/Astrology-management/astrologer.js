@@ -174,7 +174,7 @@ export default function Astrologer() {
       render: (text, record) => {
         const statusValue = record?.astrologerDetails?.verificationStatus;
         const statusKey = Object.entries(
-          astrologerConstants?.varificationStatus || {}
+          astrologerConstants?.varificationStatus || {},
         ).find(([key, val]) => val === statusValue)?.[0];
 
         return statusKey ? (
@@ -183,12 +183,12 @@ export default function Astrologer() {
               statusKey === "APPROVED"
                 ? "green"
                 : statusKey === "REJECTED"
-                ? "red"
-                : statusKey === "PENDING"
-                ? "orange"
-                : statusKey === "UNDER_REVIEW"
-                ? "blue"
-                : "default"
+                  ? "red"
+                  : statusKey === "PENDING"
+                    ? "orange"
+                    : statusKey === "UNDER_REVIEW"
+                      ? "blue"
+                      : "default"
             }
           >
             {statusKey}
@@ -422,7 +422,7 @@ const AddForm = forwardRef(
       languageList,
       specializationList,
     },
-    ref
+    ref,
   ) => {
     const [open, setOpen] = useState(false);
     const [data, setData] = useState({});
@@ -431,8 +431,7 @@ const AddForm = forwardRef(
     const [ajxRequesting, setAjxRequesting] = useState(false);
     const [basicDetail, setBasicDetail] = useState({});
 
-
-     const GENDER_OPTIONS = [
+    const GENDER_OPTIONS = [
       { label: "Male", value: astrologerConstants?.gender?.MALE },
       { label: "Female", value: astrologerConstants?.gender?.FEMALE },
       { label: "Other", value: astrologerConstants?.gender?.OTHER },
@@ -446,10 +445,8 @@ const AddForm = forwardRef(
         setActiveTab(hasId ? "1" : "0");
         setData(
           dt
-            ? { ...dt?.astrologerDetails,
-                gender: dt?.gender,
-            }
-            : { role: astrologerConstants?.role }
+            ? { ...dt?.astrologerDetails, gender: dt?.gender }
+            : { role: astrologerConstants?.role },
         );
 
         setBasicDetail(dt ? { ...dt } : { role: astrologerConstants?.role });
@@ -503,7 +500,6 @@ const AddForm = forwardRef(
 
     const isLocked = !id;
 
-
     return (
       <Modal
         title={id ? "Edit Astrologer" : "Add Astrologer"}
@@ -529,7 +525,7 @@ const AddForm = forwardRef(
       >
         <Spin spinning={ajxRequesting}>
           <Form layout="vertical">
-            <Tabs activeKey={activeTab} onChange={setActiveTab}>
+            <Tabs activeKey={activeTab} onChange={setActiveTab} type="card">
               {/* 🔹 Tab 0: Create Basic Astrologer */}
               <Tabs.TabPane tab="Create Astrologer" key="0">
                 <Row gutter={20}>
@@ -609,7 +605,7 @@ const AddForm = forwardRef(
                       />
                     </Form.Item>
                   </Col>
-                   <Col span={12}>
+                  <Col span={12}>
                     <Form.Item label="Gender" required>
                       <Select
                         placeholder="Select gender"
@@ -617,7 +613,7 @@ const AddForm = forwardRef(
                         onChange={(value) =>
                           setData({ ...data, gender: value })
                         }
-                       options={(GENDER_OPTIONS || []).map((cat) => ({
+                        options={(GENDER_OPTIONS || []).map((cat) => ({
                           label: cat.label,
                           value: cat.value,
                         }))}
@@ -747,7 +743,7 @@ const AddForm = forwardRef(
                           setData({
                             ...data,
                             experience_years: util.handleInteger(
-                              e.target.value
+                              e.target.value,
                             ),
                           })
                         }
@@ -755,7 +751,7 @@ const AddForm = forwardRef(
                     </Form.Item>
                   </Col>
 
-                   <Col span={12}>
+                  <Col span={12}>
                     <Form.Item label="Password">
                       <Input.Password
                         placeholder="Password"
@@ -766,7 +762,7 @@ const AddForm = forwardRef(
                         }
                       />
                     </Form.Item>
-                  </Col>  
+                  </Col>
 
                   <Col span={24}>
                     <Form.Item label="Is Online" valuePropName="checked">
@@ -893,16 +889,18 @@ const AddForm = forwardRef(
                       <Input
                         value={
                           data?.bank_account_number ||
-                          basicDetail?.bank_account_number
+                          basicDetail?.bank_account_number ||
+                          ""
                         }
-                        onChange={(e) =>
+                        maxLength={18} // ← Add this
+                        placeholder="Enter bank account number"
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, ""); // Only allow digits
                           setData({
                             ...data,
-                            bank_account_number: util.handleInteger(
-                              e.target.value
-                            ),
-                          })
-                        }
+                            bank_account_number: value,
+                          });
+                        }}
                       />
                     </Form.Item>
                   </Col>
@@ -926,7 +924,7 @@ const AddForm = forwardRef(
         </Spin>
       </Modal>
     );
-  }
+  },
 );
 
 const ViewUserModal = forwardRef((props, ref) => {
@@ -986,7 +984,7 @@ function VariantService({
     if (data.length < 6) {
       handleChange(
         [...data, { service_type: undefined, rate: "", commission_pct: "" }],
-        parentKay
+        parentKay,
       );
     }
   };
@@ -994,7 +992,7 @@ function VariantService({
   const handleRemoveRow = (index) => {
     handleChange(
       data.filter((_, idx) => idx !== index),
-      parentKay
+      parentKay,
     );
   };
 
@@ -1017,7 +1015,8 @@ function VariantService({
             // Only show unselected options + current value
             const availableOptions = SERVICE_OPTIONS.filter(
               (opt) =>
-                opt.value === value || !selectedServiceTypes.includes(opt.value)
+                opt.value === value ||
+                !selectedServiceTypes.includes(opt.value),
             );
 
             return (
@@ -1045,7 +1044,7 @@ function VariantService({
                 handleFieldChange(
                   util.handleInteger(e.target.value),
                   "rate",
-                  index
+                  index,
                 )
               }
             />
@@ -1063,7 +1062,7 @@ function VariantService({
                 handleFieldChange(
                   util.handleInteger(e.target.value),
                   "commission_pct",
-                  index
+                  index,
                 )
               }
             />

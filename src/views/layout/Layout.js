@@ -22,7 +22,6 @@ function convertMultiToSingle(arr, prevBaseUrl = '') {
 }
 convertMultiToSingle([...routes]);
 
-
 export default function MyLayout() {
     const [collapsed, setCollapsed] = useState(false);
     const { token: { colorBgContainer } } = theme.useToken();
