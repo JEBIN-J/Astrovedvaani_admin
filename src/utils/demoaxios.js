@@ -3,7 +3,7 @@ import util from "./util";
 import config from "../config";
 
 const axiosInstance = axios.create({
-  // baseURL: "http://35.208.89.220:5400"
+  // baseURL: "http://192.168.0.88:5400"
   baseURL: "https://api.astrovedvaani.com",
 });
 

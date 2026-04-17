@@ -47,15 +47,12 @@ export default function Support() {
   const [selected, setSelected] = useState([]);
   const [category, setCategory] = useState([]);
   const [qData, setQData] = useState({ page: 1, limit: 10 });
-  const [constants, setConstants] = useState(
-    util.constants()?.SUPPORT || {}
-  );
+  const [constants, setConstants] = useState(util.constants()?.SUPPORT || {});
   const STATUS = [
     { label: "CLOSED", value: constants?.TICKET_STATUS?.CLOSED },
     { label: "IN PROGRESS", value: constants?.TICKET_STATUS?.IN_PROGRESS },
     { label: "OPEN", value: constants?.TICKET_STATUS?.OPEN },
     { label: "RESOLVED", value: constants?.TICKET_STATUS?.RESOLVED },
-
   ];
   const addNewModalRef = useRef();
 
@@ -68,7 +65,6 @@ export default function Support() {
     {
       title: "Subject",
       dataIndex: "subject",
-
     },
 
     {
@@ -93,7 +89,7 @@ export default function Support() {
       render: (text, record) => {
         return (
           Object.entries(constants?.CATEGORY || {}).find(
-            ([key, val]) => val === record?.category
+            ([key, val]) => val === Number(record?.category),
           )?.[0] || "-"
         );
       },
@@ -120,7 +116,7 @@ export default function Support() {
       render: (text, record) => {
         return (
           Object.entries(constants?.TICKET_STATUS || {}).find(
-            ([key, val]) => val === record?.status
+            ([key, val]) => val === Number(record?.status),
           )?.[0] || "-"
         );
       },
@@ -128,11 +124,9 @@ export default function Support() {
 
     {
       title: "Raised By",
-      dataIndex: "raisedBy",
-      key: "raisedBy",
-      render: (raisedBy) => raisedBy?.name || "-",
+      dataIndex: "raised_by",
+      render: (raised_by) => raised_by?.id?.name || "-",
     },
-
     // {
     //   title: "Assigned To",
     //   dataIndex: "assigned_to",
@@ -252,8 +246,6 @@ export default function Support() {
     footer: () => <Pagination {...{ qData, setQData }} />,
   };
 
-
-
   useEffect(() => {
     list();
   }, [qData.page, qData.limit]);
@@ -315,18 +307,14 @@ export default function Support() {
   );
 }
 
-function Search({
-  qData,
-  setQData,
-  list,
-  STATUS
-
-}) {
+function Search({ qData, setQData, list, STATUS }) {
   return (
-    <Form onSubmitCapture={() => {
-      qData.page = 1; // Reset page on search // Reset page on search
-      list();
-    }}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search // Reset page on search
+        list();
+      }}
+    >
       <Row gutter={[12, 12]}>
         {/* <Col span={6}>
           <Input
@@ -358,17 +346,19 @@ function Search({
   );
 }
 
-
 const AddForm = forwardRef(({ list, STATUS }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
   const [ajxRequesting, setAjxRequesting] = useState(false);
 
-
   useImperativeHandle(ref, () => ({
     openForm(dt) {
       setOpen(true);
-      setData(dt ? { _id:dt?._id, status:dt?.status,description:dt?.description } : {});
+      setData(
+        dt
+          ? { _id: dt?._id, status: Number(dt?.status), description: dt?.description }
+          : {},
+      );
     },
   }));
 
@@ -453,12 +443,7 @@ const AddForm = forwardRef(({ list, STATUS }, ref) => {
             </Col>
             <Col span={24}>
               <Form.Item label="Description">
-                <Input.TextArea
-                  value={data?.description}
-                  
-                  disabled
-                  rows={3}
-                />
+                <Input.TextArea value={data?.description} disabled rows={3} />
               </Form.Item>
             </Col>
           </Row>

@@ -254,7 +254,7 @@ function Search({
       <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
-            placeholder="Search"
+            placeholder="Search by name"
             value={qData.key}
             onChange={(e) => setQData({ ...qData, search: e.target.value })}
             allowClear

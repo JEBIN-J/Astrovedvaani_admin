@@ -1,5 +1,6 @@
 const config = {
   env: "local",
+  // apiUrl: "http://192.168.0.88:5400/api/",
    apiUrl: "https://api.astrovedvaani.com/api/",
 };
 

@@ -50,11 +50,13 @@ export default function RateRequest() {
   const RATE_REQUEST_STATUS = {
     PENDING: 300,
     APPROVED: 301,
+    REJECTED: 302,
   };
 
   const STATUS_OPTIONS = [
     { label: "Pending", value: RATE_REQUEST_STATUS.PENDING },
     { label: "Approved", value: RATE_REQUEST_STATUS.APPROVED },
+    { label: "Rejected", value: RATE_REQUEST_STATUS.REJECTED },
   ];
 
   const SERVICE_TYPE_MAP = {
@@ -86,15 +88,14 @@ export default function RateRequest() {
       render: (v, row) => (
         <div>
           <div>{row?.user?.name || "-"}</div>
-          <div style={{ fontSize: 12, color: "#666" }}>
-            {row?.user?.mobile}
-          </div>
+          <div style={{ fontSize: 12, color: "#666" }}>{row?.user?.mobile}</div>
         </div>
       ),
     },
     {
       title: "Service Type",
-      render: (v, row) => SERVICE_TYPE_MAP[row?.serviceType] || row?.serviceType,
+      render: (v, row) =>
+        SERVICE_TYPE_MAP[row?.serviceType] || row?.serviceType,
     },
     {
       title: "Current Rate",
@@ -125,12 +126,18 @@ export default function RateRequest() {
     {
       title: "Status",
       render: (v, row) => {
-        const isApproved = row?.status === RATE_REQUEST_STATUS.APPROVED;
-        return (
-          <Tag color={isApproved ? "green" : "orange"}>
-            {isApproved ? "Approved" : "Pending"}
-          </Tag>
-        );
+        const status = Number(row?.status);
+        let color = "orange";
+        let label = "Pending";
+
+        if (status === RATE_REQUEST_STATUS.APPROVED) {
+          color = "green";
+          label = "Approved";
+        } else if (status === RATE_REQUEST_STATUS.REJECTED) {
+          color = "red";
+          label = "Rejected";
+        }
+        return <Tag color={color}>{label}</Tag>;
       },
     },
     {
@@ -149,8 +156,7 @@ export default function RateRequest() {
             size="small"
             icon={<EditOutlined />}
             onClick={() => updateStatusModalRef.current.openForm(row)}
-          >
-          </Button>
+          ></Button>
 
           <Popconfirm
             title="Are you sure to delete this request?"
@@ -158,7 +164,12 @@ export default function RateRequest() {
             okText="Yes"
             cancelText="No"
           >
-            <Button type="primary" size="small" danger icon={<DeleteOutlined />} />
+            <Button
+              type="primary"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -204,9 +215,7 @@ export default function RateRequest() {
   const tableProps = {
     bordered: true,
     loading,
-    title: () => (
-      <Search {...{ qData, setQData, list, STATUS_OPTIONS }} />
-    ),
+    title: () => <Search {...{ qData, setQData, list, STATUS_OPTIONS }} />,
     size: "small",
     showHeader: true,
     footer: () => <Pagination {...{ qData, setQData }} />,
@@ -243,10 +252,7 @@ export default function RateRequest() {
         scroll={{ y: "calc(100vh - 340px)", x: "max-content" }}
       />
 
-      <UpdateStatusForm
-        ref={updateStatusModalRef}
-        {...{ list }}
-      />
+      <UpdateStatusForm ref={updateStatusModalRef} {...{ list }} />
     </Card>
   );
 }
@@ -344,7 +350,12 @@ const UpdateStatusForm = forwardRef(({ list }, ref) => {
         <Button key="cancel" onClick={() => setOpen(false)}>
           Cancel
         </Button>,
-        <Button key="save" type="primary" onClick={handleSave} loading={ajxRequesting}>
+        <Button
+          key="save"
+          type="primary"
+          onClick={handleSave}
+          loading={ajxRequesting}
+        >
           Save
         </Button>,
       ]}
@@ -371,14 +382,17 @@ const UpdateStatusForm = forwardRef(({ list }, ref) => {
             </Col>
 
             <Col span={24}>
-              <Form.Item label="Service Type" >
-               <strong> {record?.serviceType === 400
-                  ? "Chat"
-                  : record?.serviceType === 401
-                    ? "Call"
-                    : record?.serviceType === 402
-                      ? "Video Call"
-                      : record?.serviceType}</strong>
+              <Form.Item label="Service Type">
+                <strong>
+                  {" "}
+                  {record?.serviceType === 400
+                    ? "Chat"
+                    : record?.serviceType === 401
+                      ? "Call"
+                      : record?.serviceType === 402
+                        ? "Video Call"
+                        : record?.serviceType}
+                </strong>
               </Form.Item>
             </Col>
 
@@ -391,6 +405,7 @@ const UpdateStatusForm = forwardRef(({ list }, ref) => {
                   options={[
                     { label: "Pending", value: 300 },
                     { label: "Approved", value: 301 },
+                    { label: "Rejected", value: 302 },
                   ]}
                 />
               </Form.Item>

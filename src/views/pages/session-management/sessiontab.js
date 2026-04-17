@@ -7,7 +7,7 @@ const { TabPane } = Tabs;
 
 function SessionTabs({ data, constants }) {
   return (
-    <Tabs defaultActiveKey="1" tabPosition="top">
+    <Tabs defaultActiveKey="1" tabPosition="top" type="card">
       {/* Session Summary */}
       <TabPane tab="Session Summary" key="1">
         <Card bordered={false}>
@@ -128,19 +128,19 @@ function SessionTabs({ data, constants }) {
                 style={{ backgroundColor: "#e6f7ff" }}
               >
                 <p>
-                  <strong>Expected Debit:</strong>{" "}
+                  <strong> Debit:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     ₹{data?.expected_user_debit ?? "N/A"}
                   </span>
                 </p>
-                <p>
+                {/* <p>
                   <strong>Actual Debit:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     {data?.actual_user_debit !== null
                       ? `₹${data.actual_user_debit}`
                       : "N/A"}
                   </span>
-                </p>
+                </p> */}
               </Card>
             </Col>
 
@@ -156,19 +156,19 @@ function SessionTabs({ data, constants }) {
                 style={{ backgroundColor: " #fff7e6" }}
               >
                 <p>
-                  <strong>Expected Credit:</strong>{" "}
+                  <strong> Credit:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     ₹{data?.expected_astrologer_credit ?? "N/A"}
                   </span>
                 </p>
-                <p>
+                {/* <p>
                   <strong>Actual Credit:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     {data?.actual_astrologer_credit !== null
                       ? `₹${data.actual_astrologer_credit}`
                       : "N/A"}
                   </span>
-                </p>
+                </p> */}
               </Card>
             </Col>
 
@@ -184,29 +184,29 @@ function SessionTabs({ data, constants }) {
                 style={{ backgroundColor: "#f6ffed" }}
               >
                 <p>
-                  <strong>Expected Earning:</strong>{" "}
+                  <strong> Earning:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     ₹{data?.expected_admin_earning ?? "N/A"}
                   </span>
                 </p>
-                <p>
+                {/* <p>
                   <strong>Actual Earning:</strong>{" "}
                   <span style={{ fontWeight: 600 }}>
                     {data?.actual_admin_earning !== null
                       ? `₹${data.actual_admin_earning}`
                       : "N/A"}
                   </span>
-                </p>
+                </p> */}
               </Card>
             </Col>
           </Row>
         </Card>
       </TabPane>
-      <TabPane tab="Chat History" key="4">
+      {/* <TabPane tab="Chat History" key="4">
         <SessionChatHistory
           sessionId={data?._id}
         />
-      </TabPane>
+      </TabPane> */}
     </Tabs>
   );
 }

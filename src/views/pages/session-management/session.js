@@ -74,14 +74,14 @@ export default function AllSession() {
     { label: "PAID", value: constants?.paymentStatus?.PAID },
     { label: "REFUNDED", value: constants?.paymentStatus?.REFUNDED },
     { label: "FAILED", value: constants?.paymentStatus?.FAILED },
-    { label: "CANCELLED", value: constants?.paymentStatus?.CANCELLED },
+    // { label: "CANCELLED", value: constants?.paymentStatus?.CANCELLED },
   ];
 
   const SESSION_STATUS = [
     { label: "PENDING", value: constants?.sessionStatus?.PENDING },
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
-    { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
+    // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
     { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
   ];
 

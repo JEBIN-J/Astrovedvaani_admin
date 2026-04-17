@@ -99,7 +99,7 @@ export default function ProductBooking() {
     { label: "DEBIT CARD", value: paymentConstants?.METHOD?.DEBIT_CARD },
     { label: "UPI", value: paymentConstants?.METHOD?.UPI },
     { label: "WALLET", value: paymentConstants?.METHOD?.WALLET },
-    { label: "NET_BANKING", value: paymentConstants?.METHOD?.NET_BANKING },
+    { label: "NET BANKING", value: paymentConstants?.METHOD?.NET_BANKING },
   ];
 
   const columns = [
