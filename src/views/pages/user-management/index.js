@@ -22,24 +22,15 @@ export default function UserDetail({ data }) {
             <Row gutter={20} align="middle">
               {/* Left Side: Profile Image */}
               <Col span={8} style={{ textAlign: "center" }}>
-                <Image
-                  width={150}
-                  height={150}
-                  src={data?.profilePicture || "/loyaslastrologo.jpg"}
-                  fallback="/loyaslastrologo.jpg" // Safety if image URL is broken
-                  alt="Profile Picture"
-                  style={{
-                    borderRadius: "50%",
-                    objectFit: "cover",
-                    border: "4px solid #f0f0f0",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  }}
-                  preview={true} // Allows zoom on click
+                <Avatar
+                  size={150}
+                  src={
+                    data?.profilePicture || "/defaultAvatar.png"
+                  }
+                  style={{ border: "2px solid #eee" }}
                 />
-                <h3 style={{ marginTop: 16, fontWeight: "bold" }}>
-                  {data?.name || "N/A"}
-                </h3>
-                <Tag color="blue" style={{ fontSize: 14, padding: "4px 10px" }}>
+                <h3 style={{ marginTop: 12 }}>{data?.name || "N/A"}</h3>
+                <Tag color="blue">
                   {Object.entries(UserConstants?.gender || {}).find(
                     ([key, val]) => val === data?.gender
                   )?.[0] || "-"}

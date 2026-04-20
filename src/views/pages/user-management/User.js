@@ -75,20 +75,13 @@ export default function User() {
     {
       title: "Profile Image",
       dataIndex: "profilePicture",
-      width: 80,
-      align: "center",
       render: (profilePicture) => (
         <Image
-          width={40}
-          height={40}
-          src={profilePicture || "/loyaslastrologo.jpg"}
-          fallback="/loyaslastrologo.jpg"
+          width={30}
+          src={profilePicture || "/defaultAvatar.png"}
           alt="Profile"
-          style={{
-            objectFit: "cover",
-            borderRadius: "50%",
-            border: "2px solid #f0f0f0",
-          }}
+          fallback="/defaultAvatar.png"
+          style={{ objectFit: "contain", borderRadius: "50%" }}
           preview={false}
         />
       ),
@@ -337,99 +330,6 @@ function Search({ qData, setQData, list }) {
   );
 }
 
-// const AddForm = forwardRef(({ list }, ref) => {
-//   const [open, setOpen] = useState(false);
-//   const [data, setData] = useState({});
-//   const [ajxRequesting, setAjxRequesting] = useState(false);
-
-//   useImperativeHandle(ref, () => ({
-//     openForm(dt) {
-//       setOpen(true);
-//       setData(dt ? { ...dt } : {});
-//     },
-//   }));
-
-//   const save = () => {
-//     setAjxRequesting(true);
-//     servicesUser
-//       .save(data)
-//       .then((res) => {
-//         message.success(res.message);
-//         setOpen(false);
-//         list();
-//       })
-//       .catch((err) => {
-//         message.error(err.message);
-//       })
-//       .finally(() => setAjxRequesting(false));
-//   };
-
-//   return (
-//     <Modal
-//       title={data._id ? "Edit User" : "Add User"}
-//       style={{ top: 20 }}
-//       open={open}
-//       onOk={save}
-//       okButtonProps={{ disabled: ajxRequesting }}
-//       onCancel={() => setOpen(false)}
-//       destroyOnClose
-//       maskClosable={false}
-//       width={500}
-//       footer={[
-//         <Button key="cancel" onClick={() => setOpen(false)}>
-//           Cancel
-//         </Button>,
-//         // <Button key="save" type="primary" onClick={save}>
-//         //   Save
-//         // </Button>,
-//       ]}
-//     >
-//       <Spin spinning={ajxRequesting}>
-//         <Form layout="vertical">
-//           <Row gutter={20} style={{ marginTop: 20 }}>
-//             <Col span={12}>
-//               <Form.Item label="Name" required>
-//                 <Input
-//                   disabled
-//                   value={data?.name}
-//                   // onChange={(e) =>
-//                   //   handleChange({ name: e.target.value })
-//                   // }
-//                   placeholder="Name"
-//                   rows={4}
-//                 />
-//               </Form.Item>
-//             </Col>
-
-//             <Col span={12}>
-//               <Form.Item label="Phone" required>
-//                 <Input
-//                   disabled
-//                   value={data?.mobileNumber}
-//                   // onChange={(e) =>
-//                   //   handleChange({ name: e.target.value })
-//                   // }
-//                   placeholder="A high-precision wireless mouse with ergonomic design."
-//                   rows={4}
-//                 />
-//               </Form.Item>
-//             </Col>
-//             {/* <Form.Item label="Upload Cover Image" required>
-//                                 <UploadImage
-//                                     value={data.image ? [data.image] : []}
-//                                     count={1}
-//                                     onChange={(v) => {
-//                                         setData({ ...data, image: v?.[0] });
-//                                     }}
-//                                     listType="picture-card"
-//                                 />
-//                             </Form.Item> */}
-//           </Row>
-//         </Form>
-//       </Spin>
-//     </Modal>
-//   );
-// });
 
 const ViewUserModal = forwardRef((props, ref) => {
   const {} = props;
