@@ -53,7 +53,7 @@ export default function UserAdmin() {
     role: constants?.role,
   });
 
-   const VARIFICATION_STATUS = [
+  const VARIFICATION_STATUS = [
     {
       label: "PENDING",
       value: constants?.varificationStatus?.PENDING,
@@ -87,15 +87,15 @@ export default function UserAdmin() {
     },
 
     {
-         title: "Verification Status",
-         render: (text, record) => {
-           return (
-             Object.entries(constants?.varificationStatus || {}).find(
-               ([key, val]) => val === record?.verificationStatus
-             )?.[0] || "-"
-           );
-         },
-       },
+      title: "Verification Status",
+      render: (text, record) => {
+        return (
+          Object.entries(constants?.varificationStatus || {}).find(
+            ([key, val]) => val === record?.verificationStatus,
+          )?.[0] || "-"
+        );
+      },
+    },
 
     {
       title: "Action",
@@ -250,17 +250,22 @@ export default function UserAdmin() {
         dataSource={data.length ? data : []}
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
-      <AddForm ref={addNewModalRef} {...{ list, constants,VARIFICATION_STATUS }} />
+      <AddForm
+        ref={addNewModalRef}
+        {...{ list, constants, VARIFICATION_STATUS }}
+      />
     </Card>
   );
 }
 
-function Search({ qData, setQData, list, }) {
+function Search({ qData, setQData, list }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
-      list();
-    }}>
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
       <Row gutter={[12, 12]}>
         <Col span={6}>
           <Input
@@ -282,7 +287,7 @@ function Search({ qData, setQData, list, }) {
   );
 }
 
-const AddForm = forwardRef(({ list, constants ,VARIFICATION_STATUS}, ref) => {
+const AddForm = forwardRef(({ list, constants, VARIFICATION_STATUS }, ref) => {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({});
   const [ajxRequesting, setAjxRequesting] = useState(false);
@@ -391,18 +396,20 @@ const AddForm = forwardRef(({ list, constants ,VARIFICATION_STATUS}, ref) => {
                 />
               </Form.Item>
             </Col>
-             {data?._id ? null : 
-            <Col span={24}>
-              <Form.Item label="Password" required>
-                <Input.Password
-                  //   disabled={id ? true : false}
-                  // type="password"
-                  value={data?.password}
-                  onChange={(e) => setData({ ...data, password: e.target.value })}
-                />
-              </Form.Item>
-            </Col>
-            }
+            {data?._id !== undefined &&
+              data?._id !== null &&
+              data?._id !== "" && (
+                <Col span={24}>
+                  <Form.Item label="Password" required>
+                    <Input.Password
+                      value={data?.password}
+                      onChange={(e) =>
+                        setData({ ...data, password: e.target.value })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+              )}
             <Col span={24}>
               <Form.Item label="Role" required>
                 <Select

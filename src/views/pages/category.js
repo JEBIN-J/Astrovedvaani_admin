@@ -54,7 +54,7 @@ export default function Category({ parentId }) {
   const columns = [
     {
       title: "S.No",
-      width: 40,
+      width: 50,
       render: (v, row, i) => <b>{i + 1}</b>,
     },
     // {
