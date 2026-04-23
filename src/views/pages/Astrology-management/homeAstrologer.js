@@ -66,7 +66,7 @@ export default function HomeAstrologer() {
             title: "S.No",
             dataIndex: "sno",
             width: 50,
-            render: (text, record, index) => index + 1,
+            render: (text, record, index) => index + 1 + (qData.page - 1) * qData.limit,
         },
         {
             title: "Name",

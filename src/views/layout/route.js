@@ -31,6 +31,8 @@ import TaxSlab from "../pages/Settings/taxSlab";
 import UserAdmin from "../pages/Admin & Vendor Management/userAdmin";
 import UserVendor from "../pages/Admin & Vendor Management/userVendor";
 import Specialization from "../pages/Astrology-management/specializtion";
+import Vrat from "../pages/tradition-management/vrat";
+import Festival from "../pages/tradition-management/festival";
 import Language from "../pages/Astrology-management/language";
 import Testimonials from "../pages/Settings/testimonial";
 import Faq from "../pages/Settings/faq";
@@ -281,6 +283,25 @@ const routes = [
         component: PoojaBooking,
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
+    ],
+  },
+    {
+    title: "Tradition Management",
+    icon: CalendarOutlined,
+    url: "/tradition",
+    children: [
+      {
+        title: "Festival",
+        icon: InsertRowRightOutlined,
+        url: "/",
+        component: Festival,
+      },
+      // {
+      //   title: "Vrat",
+      //   icon: InsertRowRightOutlined,
+      //   url: "/vrat",
+      //   component: Vrat,
+      // },
     ],
   },
 

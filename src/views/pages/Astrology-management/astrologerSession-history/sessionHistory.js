@@ -91,7 +91,7 @@ export default function AstrologerSessionHistory({astrologer_id}) {
       title: "S.No",
       dataIndex: "sno",
       width: 60,
-      render: (text, record, index) => index + 1,
+      render: (text, record, index) => index + 1 + (qData.page - 1) * qData.limit,
     },
     {
       title: "User Name",
