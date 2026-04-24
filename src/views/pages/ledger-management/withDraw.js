@@ -486,9 +486,6 @@ const ViewModal = forwardRef(({ list, constants }, ref) => {
           <Descriptions.Item label=" Bank Account Number" span={1}>
             {data?.astrologer?.bank_account_number}
           </Descriptions.Item>
-          <Descriptions.Item label="Wallet Balance">
-            ₹ {data?.wallet?.balance ?? 0}
-          </Descriptions.Item>
           <Descriptions.Item label="Requested Amount">
             ₹ {data?.amount}
           </Descriptions.Item>
