@@ -202,11 +202,15 @@ function SessionTabs({ data, constants }) {
           </Row>
         </Card>
       </TabPane>
-      {/* <TabPane tab="Chat History" key="4">
+     {
+      data?.mode === 400 && (
+         <TabPane tab="Chat History" key="4">
         <SessionChatHistory
           sessionId={data?._id}
         />
-      </TabPane> */}
+      </TabPane>
+      )
+     }
     </Tabs>
   );
 }

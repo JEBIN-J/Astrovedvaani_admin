@@ -326,10 +326,10 @@ const ViewAstrologerModal = forwardRef((props, ref) => {
       onCancel={() => setOpen(false)}
       width={900}
     >
-      <Tabs defaultActiveKey="1" tabPosition="top">
+      <Tabs defaultActiveKey="1" tabPosition="top" type="card">
         {/* Basic Info */}
         <TabPane tab="Basic Info" key="1">
-          <Card bordered={false}>
+          <Card bordered={false} >
             <Descriptions title="Basic Info" bordered column={2} size="small">
               <Descriptions.Item label="Display Name">
                 {data?.astrologerDetails?.display_name}

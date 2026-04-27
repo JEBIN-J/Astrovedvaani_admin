@@ -52,7 +52,7 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
                     <p>
                       <strong>Scheduled At:</strong>{" "}
                       {moment(record?.scheduled_at).format(
-                        "DD MMM YYYY, h:mm A"
+                        "DD MMM YYYY, h:mm A",
                       )}
                     </p>
                   </Text>
@@ -155,7 +155,7 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
               </Col>
               <Col span={12} style={{ textAlign: "right" }}>
                 {Object.entries(paymentConstants?.STATUS || {}).find(
-                  ([key, val]) => val === record?.payment_status
+                  ([key, val]) => val === record?.payment_status,
                 )?.[0] || "-"}
               </Col>
             </Row>
@@ -170,7 +170,7 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
                 <h3 style={{ margin: 0 }}>
                   ₹
                   {record?.price_snapshot?.final_price?.toLocaleString(
-                    "en-IN"
+                    "en-IN",
                   ) || 0}
                 </h3>
               </Col>
@@ -178,7 +178,7 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
           </Card>
         </TabPane>
         {/* 4. Shipping / Address Details */}
-        <TabPane tab="Shipping Address" key="4">
+        {/* <TabPane tab="Shipping Address" key="4">
           <Card
             title="Shipping Address"
             bordered={false}
@@ -221,7 +221,7 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
               </Col>
             </Row>
           </Card>
-        </TabPane>
+        </TabPane> */}
         {/* 5. Astrologer Details */}
         <TabPane tab="Astrologer Details" key="5">
           <Card
@@ -261,7 +261,9 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
                       <br />
                       <Text>
                         {record?.astrologer?.languages_spoken?.length
-                          ? record.astrologer.languages_spoken.join(", ")
+                          ? record.astrologer.languages_spoken
+                              .map((lang) => lang.name)
+                              .join(", ")
                           : "N/A"}
                       </Text>
                     </Card>
@@ -274,7 +276,9 @@ export default function ExpandPoojaBooking({ record, paymentConstants }) {
                       <br />
                       <Text>
                         {record?.astrologer?.specializations?.length
-                          ? record.astrologer.specializations.join(", ")
+                          ? record.astrologer.specializations
+                              .map((spec) => spec.name)
+                              .join(", ")
                           : "N/A"}
                       </Text>
                     </Card>

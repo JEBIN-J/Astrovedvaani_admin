@@ -20,8 +20,14 @@ import {
   PlusOutlined,
   ArrowLeftOutlined,
 } from "@ant-design/icons";
-import React, { useEffect, useState, forwardRef, useImperativeHandle, useRef } from "react";
-import AstrologyService from "../../../services/astrology-service";   // ← your service file
+import React, {
+  useEffect,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+} from "react";
+import AstrologyService from "../../../services/astrology-service"; // ← your service file
 import Pagination from "../../components/Pagination";
 import { useNavigate } from "react-router-dom";
 import UploadImage from "../../../utils/UploadImage";
@@ -53,7 +59,8 @@ export default function AstrologyServices() {
       title: "S.No",
       dataIndex: "sno",
       width: 50,
-      render: (text, record, index) => index + 1 + (qData.page - 1) * qData.limit,
+      render: (text, record, index) =>
+        index + 1 + (qData.page - 1) * qData.limit,
     },
     {
       title: "Title",
@@ -61,7 +68,8 @@ export default function AstrologyServices() {
     },
     {
       title: "Category",
-      render: (v, row) => ASTROLOGY_CATEGORIES[row?.category] || row?.category || "—",
+      render: (v, row) =>
+        ASTROLOGY_CATEGORIES[row?.category] || row?.category || "—",
     },
     {
       title: "Created At",
@@ -91,7 +99,12 @@ export default function AstrologyServices() {
             okText="Yes"
             cancelText="No"
           >
-            <Button type="primary" size="small" danger icon={<DeleteOutlined />} />
+            <Button
+              type="primary"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+            />
           </Popconfirm>
           <Button
             type="primary"
@@ -173,9 +186,7 @@ export default function AstrologyServices() {
       <Table
         bordered
         loading={loading}
-        title={() => (
-          <SearchBar {...{ qData, setQData, list }} />
-        )}
+        title={() => <SearchBar {...{ qData, setQData, list }} />}
         size="small"
         columns={tableColumns}
         dataSource={data}
@@ -263,7 +274,9 @@ const AddEditForm = forwardRef(({ reloadList }, ref) => {
       .finally(() => setSubmitting(false));
   };
 
-  const title = formData._id ? "Edit Astrology Service" : "Add New Astrology Service";
+  const title = formData._id
+    ? "Edit Astrology Service"
+    : "Add New Astrology Service";
 
   return (
     <Modal
@@ -294,14 +307,21 @@ const AddEditForm = forwardRef(({ reloadList }, ref) => {
                 <select
                   value={formData.category || ""}
                   onChange={(e) => handleChange({ category: e.target.value })}
-                  style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #d9d9d9" }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    borderRadius: "6px",
+                    border: "1px solid #d9d9d9",
+                  }}
                 >
                   <option value="">Select category</option>
-                  {Object.entries(ASTROLOGY_CATEGORIES).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+                  {Object.entries(ASTROLOGY_CATEGORIES).map(
+                    ([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ),
+                  )}
                 </select>
               </Form.Item>
             </Col>
@@ -309,7 +329,11 @@ const AddEditForm = forwardRef(({ reloadList }, ref) => {
             <Col span={12}>
               <Form.Item label="Thumbnail Image">
                 <UploadImage
-                  value={formData.thumbnailImage ? [{ url: formData.thumbnailImage }] : []}
+                  value={
+                    formData.thumbnailImage
+                      ? [{ url: formData.thumbnailImage }]
+                      : []
+                  }
                   count={1}
                   listType="picture-card"
                   onChange={(files) =>
@@ -321,9 +345,15 @@ const AddEditForm = forwardRef(({ reloadList }, ref) => {
 
             <Col span={24}>
               <Form.Item label="Content" required>
-                <TinyMce
+                {/* <TinyMce
                   value={formData.content || ""}
                   onChange={(html) => handleChange({ content: html })}
+                /> */}
+                <TinyMce
+                  value={formData?.content}
+                  onChange={(v) => {
+                    formData.content = v;
+                  }}
                 />
               </Form.Item>
             </Col>

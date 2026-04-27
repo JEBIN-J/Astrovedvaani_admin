@@ -306,7 +306,7 @@ const AddForm = forwardRef(({ list, constants, VARIFICATION_STATUS }, ref) => {
     servicesAdmin
       .add(data)
       .then((res) => {
-        AntdMsg(res.message + "got it");
+        AntdMsg(res.message);
         list();
         setOpen(false);
       })
