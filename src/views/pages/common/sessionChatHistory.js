@@ -63,8 +63,8 @@ function SessionChatHistory({ sessionId }) {
           total: res?.pagination?.totalItems || prev?.total,
         }));
       })
-      .catch(() => {
-        message.error("Failed to fetch chat history");
+      .catch((error) => {
+        message.error(error.message || "Failed to fetch chat history");
       })
       .finally(() => setLoading(false));
   }
