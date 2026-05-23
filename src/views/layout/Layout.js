@@ -58,7 +58,7 @@ export default function MyLayout() {
                 />
               ) : (
                 <img
-                  style={{ paddingTop: "8px", height: "auto", width: "50px" }}
+                  style={{ paddingTop: "12px", height: "auto", width: "50px" }}
                   src="/logo.png"
                 />
               )}{" "}
