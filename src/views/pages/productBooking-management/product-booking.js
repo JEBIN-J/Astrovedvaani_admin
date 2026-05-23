@@ -82,10 +82,14 @@ export default function ProductBooking() {
   const assignedAstrologerModalRef = useRef();
 
   const BOOKINGH_STATUS = [
-    { label: "COMPLETED", value: bookingConstants?.STATUS?.COMPLETED },
-    { label: "CANCELLED", value: bookingConstants?.STATUS?.CANCELLED },
-    { label: "PENDING", value: bookingConstants?.STATUS?.PENDING },
+    { label: "PLACED", value: util.constants()?.ORDER?.STATUS?.PLACED },
+    { label: "PROCESSING", value: util.constants()?.ORDER?.STATUS?.PROCESSING },
+    { label: "SHIPPED", value: util.constants()?.ORDER?.STATUS?.SHIPPED },
+    { label: "DELIVERED", value: util.constants()?.ORDER?.STATUS?.DELIVERED },
+    { label: "CANCELLED", value: util.constants()?.ORDER?.STATUS?.CANCELLED },
+    { label: "PENDING", value: util.constants()?.ORDER?.STATUS?.PENDING },
   ];
+
 
   const PAYMENT_STATUS = [
     { label: "PENDING", value: paymentConstants?.STATUS?.PENDING },
@@ -414,14 +418,12 @@ export default function ProductBooking() {
                         <br />
                         {record?.review ? (
                           <Tooltip
-                            title={`${record?.review}${
-                              record?.rating ? ` (${record?.rating})` : ""
-                            }`}
+                            title={`${record?.review}${record?.rating ? ` (${record?.rating})` : ""
+                              }`}
                           >
                             <Text>
-                              {`${record?.review?.slice(0, 20)}${
-                                record?.review.length > 20 ? "..." : ""
-                              }`}
+                              {`${record?.review?.slice(0, 20)}${record?.review.length > 20 ? "..." : ""
+                                }`}
                               {record?.rating ? ` (${record?.rating})` : ""}
                             </Text>
                           </Tooltip>
@@ -549,17 +551,15 @@ export default function ProductBooking() {
                     <Col span={24}>
                       <p>
                         <strong>Address:</strong>
-                        {`${record?.shipping_address?.line1 || ""}, ${
-                          record?.shipping_address?.line2 || ""
-                        }`}
+                        {`${record?.shipping_address?.line1 || ""}, ${record?.shipping_address?.line2 || ""
+                          }`}
                       </p>
                     </Col>
                     <Col span={24}>
                       <p>
                         <strong>City/State/Pincode:</strong>
-                        {`${record?.shipping_address?.city || ""}, ${
-                          record?.shipping_address?.state || ""
-                        }, ${record?.shipping_address?.pincode || ""}`}
+                        {`${record?.shipping_address?.city || ""}, ${record?.shipping_address?.state || ""
+                          }, ${record?.shipping_address?.pincode || ""}`}
                       </p>
                     </Col>
                     <Col span={12}>
@@ -710,11 +710,11 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
       setData(
         dt
           ? {
-              _id: dt?._id,
-              tracking_status: dt?.tracking_status,
-              payment_status: dt?.payment_status,
-              remarks: dt?.remarks,
-            }
+            _id: dt?._id,
+            tracking_status: dt?.tracking_status,
+            payment_status: dt?.payment_status,
+            remarks: dt?.remarks,
+          }
           : {}
       );
     },
