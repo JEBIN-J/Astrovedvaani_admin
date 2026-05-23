@@ -82,8 +82,8 @@ export default function AllSessionHistory({user_id}) {
     { label: "PENDING", value: constants?.sessionStatus?.PENDING },
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
-    { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
-    { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+  //  { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
+   // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
   ];
 
   const columns = [
@@ -128,6 +128,17 @@ export default function AllSessionHistory({user_id}) {
       title: "Total Amount",
       dataIndex: "total_amount",
       render: (amount) => `₹${amount || 0}`,
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (text, record) => {
+        return (
+          Object.entries(constants?.sessionStatus || {}).find(
+            ([key, val]) => val === record?.status
+          )?.[0] || "-"
+        );
+      },
     },
 
     {

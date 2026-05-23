@@ -130,20 +130,20 @@ export default function Astrologer() {
       ),
     },
 
-    {
-      title: "Languages",
-      render: (row) => {
-        const langs = row?.astrologerDetails?.languages_spoken || [];
-        const text = langs.length ? langs.join(", ") : "Not specified";
-        const displayText = text.length > 5 ? text.slice(0, 5) + "..." : text;
+    // {
+    //   title: "Languages",
+    //   render: (row) => {
+    //     const langs = row?.astrologerDetails?.languages_spoken || [];
+    //     const text = langs.length ? langs.join(", ") : "Not specified";
+    //     const displayText = text.length > 5 ? text.slice(0, 5) + "..." : text;
 
-        return (
-          <Tooltip title={text}>
-            <span>{displayText}</span>
-          </Tooltip>
-        );
-      },
-    },
+    //     return (
+    //       <Tooltip title={text}>
+    //         <span>{displayText}</span>
+    //       </Tooltip>
+    //     );
+    //   },
+    // },
     {
       title: "Specification",
       render: (row) => {
@@ -168,6 +168,10 @@ export default function Astrologer() {
         ) : (
           <Tag color="red">No</Tag>
         ),
+    },
+    {
+      title: "Current Month Earnings",
+      render: (v, row) => `₹${Number(row?.currentMonthEarning || 0).toLocaleString("en-IN") || 0}`
     },
     {
       title: "Verification Status",

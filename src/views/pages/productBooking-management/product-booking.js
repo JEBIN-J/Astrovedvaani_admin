@@ -31,6 +31,7 @@ import {
   EyeOutlined,
   PlusOutlined,
   ArrowLeftOutlined,
+  VerticalAlignBottomOutlined,
 } from "@ant-design/icons";
 import React, {
   useEffect,
@@ -204,7 +205,7 @@ export default function ProductBooking() {
     {
       title: "Action",
       dataIndex: "_id",
-      width: 80,
+      width: 100,
       render: (v, row) => (
         <Space>
           <Popconfirm
@@ -226,6 +227,18 @@ export default function ProductBooking() {
             icon={<EditOutlined />}
             onClick={() => addNewModalRef.current.openForm(row)}
           />
+          {row?.invoice && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<VerticalAlignBottomOutlined />}
+              onClick={() => {
+                if (row?.invoice?.invoiceUrl) {
+                  window.open(row.invoice.invoiceUrl, "_blank");
+                }
+              }}
+            />
+          )}
         </Space>
       ),
     },

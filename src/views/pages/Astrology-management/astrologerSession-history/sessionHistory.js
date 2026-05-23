@@ -21,6 +21,7 @@ import {
   Divider,
   List,
   DatePicker,
+  Statistic,
 } from "antd";
 import {
   DeleteOutlined,
@@ -56,6 +57,7 @@ export default function AstrologerSessionHistory({astrologer_id}) {
   const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [totalEarning, setTotalEarning] = useState("")
   const [constants, setConstants] = useState({
     serviceType: util.constants()?.SERVICE?.TYPE || {},
     paymentStatus: util.constants()?.PAYMENT?.STATUS || {},
@@ -82,8 +84,8 @@ export default function AstrologerSessionHistory({astrologer_id}) {
     { label: "PENDING", value: constants?.sessionStatus?.PENDING },
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
-    { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
-    { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+   // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
+    //{ label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
   ];
 
   const columns = [
@@ -129,6 +131,17 @@ export default function AstrologerSessionHistory({astrologer_id}) {
       dataIndex: "total_amount",
       render: (amount) => `₹${amount || 0}`,
     },
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (text, record) => {
+        return (
+          Object.entries(constants?.sessionStatus || {}).find(
+            ([key, val]) => val === record?.status
+          )?.[0] || "-"
+        );
+      },
+    },
 
     {
       title: "Action",
@@ -153,6 +166,7 @@ export default function AstrologerSessionHistory({astrologer_id}) {
       .listSession(qData)
       .then((res) => {
         setData(res?.sessions?.map((v) => ({ ...v, key: v._id })));
+        setTotalEarning(res?.overall_earning || 0)
         setQData({
           ...qData,
           limit: res?.pagination?.pageSize,
@@ -202,7 +216,19 @@ export default function AstrologerSessionHistory({astrologer_id}) {
           List of Sessions
         </Space>
       }
-      extra={<Row justify="end" gutter={12} align="middle"></Row>}
+       extra={<Row justify="end" gutter={12} align="middle">
+
+        <Statistic
+          title={null}
+          value={totalEarning}
+          prefix="Total Earning : ₹"
+          valueStyle={{
+            fontSize: 16,
+            fontWeight: 500,
+          }}
+        />
+
+      </Row>}
     >
       <Table
         {...tableProps}

@@ -82,7 +82,7 @@ export default function AllSession() {
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
     // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
-    { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+    // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
   ];
 
   const columns = [
@@ -127,6 +127,18 @@ export default function AllSession() {
       title: "Total Amount",
       dataIndex: "total_amount",
       render: (amount) => `₹${amount || 0}`,
+    },
+
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (text, record) => {
+        return (
+          Object.entries(constants?.sessionStatus || {}).find(
+            ([key, val]) => val === record?.status
+          )?.[0] || "-"
+        );
+      },
     },
 
     {
