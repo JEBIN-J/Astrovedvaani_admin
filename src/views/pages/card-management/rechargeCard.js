@@ -64,11 +64,11 @@ export default function RechargeCard() {
             dataIndex: "bonus",
         },
 
-        {
-            title: "Discount Type",
-            dataIndex: "discount_type",
-            render: (v) => v.charAt(0).toUpperCase() + v?.slice(1)
-        },
+        // {
+        //     title: "Discount Type",
+        //     dataIndex: "discount_type",
+        //     render: (v) => v.charAt(0)?.toUpperCase() + v?.slice(1)
+        // },
 
         {
             title: "Active Status",

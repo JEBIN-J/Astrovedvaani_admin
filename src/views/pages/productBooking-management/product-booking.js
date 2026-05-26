@@ -796,7 +796,7 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            {/* <Col span={12}>
               <Form.Item label="Payment Status">
                 <Select
                   value={data?.payment_status}
@@ -805,7 +805,7 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
                   options={PAYMENT_STATUS || []}
                 ></Select>
               </Form.Item>
-            </Col>
+            </Col> */}
 
             <Col span={24}>
               <Form.Item label="Admin Remarks">
