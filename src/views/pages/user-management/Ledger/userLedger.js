@@ -97,6 +97,20 @@ export default function UserLedger({ userId }) {
   ];
 
   const columns = [
+     {
+      title: "Mobile Number",
+      dataIndex: "",
+      render: (text, record) =>
+        record?.user?.mobile ? `${record?.user?.mobile}` : "N/A",
+    },
+
+    {
+      title: "Name",
+      dataIndex: "Name",
+      render: (text, record) =>
+        record?.user?.name ? `${record?.user?.name}` : "N/A",
+      
+    },
     {
       title: "Transaction Time",
       dataIndex: "timestamp",

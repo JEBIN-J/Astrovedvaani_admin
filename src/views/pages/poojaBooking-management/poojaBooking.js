@@ -23,6 +23,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   ArrowLeftOutlined,
+  VerticalAlignBottomOutlined,
 } from "@ant-design/icons";
 import {
   useEffect,
@@ -189,10 +190,10 @@ export default function PoojaBooking() {
     {
       title: "Action",
       dataIndex: "_id",
-      width: 60,
+      width: 100,
       render: (v, row) => (
         <Space align="center">
-          {/* <Popconfirm
+          <Popconfirm
             title="Are you sure to delete this?"
              onConfirm={() => deleteData(row._id)}
             okText="Yes"
@@ -204,13 +205,26 @@ export default function PoojaBooking() {
               danger
               icon={<DeleteOutlined />}
             />
-          </Popconfirm> */}
+          </Popconfirm>
           <Button
             type="primary"
             size="small"
             icon={<EditOutlined />}
             onClick={() => addNewModalRef.current.openForm(row)}
           />
+
+          {row?.invoice && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<VerticalAlignBottomOutlined />}
+              onClick={() => {
+                if (row?.invoice?.invoiceUrl) {
+                  window.open(row?.invoice?.invoiceUrl, "_blank");
+                }
+              }}
+            />
+          )}
         </Space>
       ),
     },
