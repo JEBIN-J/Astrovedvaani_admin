@@ -21,6 +21,8 @@ import {
   Divider,
   List,
   DatePicker,
+  Statistic,
+  Typography,
 } from "antd";
 import {
   DeleteOutlined,
@@ -45,27 +47,30 @@ import moment from "moment";
 import util from "../../../../utils/util";
 import { Tabs } from "antd";
 // import CalendarAvailability from "./CalendarAvailability";
- 
+
 import dayjs from "dayjs";
 import SessionHistoryTabs from "./sessionTab";
 
 const { TabPane } = Tabs;
 const { RangePicker } = DatePicker;
+const { Text } = Typography;
 
 export default function AllSessionHistory({user_id}) {
   const navigate = useNavigate();
   const [data, setData] = useState([]);
+  const [extraData, setExtraData] = useState({});
   const [loading, setLoading] = useState(false);
   const [constants, setConstants] = useState({
     serviceType: util.constants()?.SERVICE?.TYPE || {},
     paymentStatus: util.constants()?.PAYMENT?.STATUS || {},
-    sessionStatus:util?.constants().SERVICE?.STATUS||{}
+    sessionStatus: util?.constants().SERVICE?.STATUS || {},
+    sessionStatus: util?.constants().SERVICE?.STATUS || {},
   });
 
   const [qData, setQData] = useState({
     page: 1,
     limit: 10,
-    user_id:user_id||null
+    user_id: user_id || null,
   });
 
   const viewModalRef = useRef();
@@ -75,15 +80,23 @@ export default function AllSessionHistory({user_id}) {
     { label: "PAID", value: constants?.paymentStatus?.PAID },
     { label: "REFUNDED", value: constants?.paymentStatus?.REFUNDED },
     { label: "FAILED", value: constants?.paymentStatus?.FAILED },
-    { label: "CANCELLED", value: constants?.paymentStatus?.CANCELLED },
+    // { label: "CANCELLED", value: constants?.paymentStatus?.CANCELLED },
   ];
 
-   const SESSION_STATUS = [
+  const SESSION_STATUS = [
     { label: "PENDING", value: constants?.sessionStatus?.PENDING },
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
-  //  { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
-   // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+    // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
+    // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+  ];
+
+  const SESSION_MODE = [
+    { label: "CHAT", value: constants?.serviceType?.CHAT },
+    { label: "CALL", value: constants?.serviceType?.CALL },
+    { label: "VIDEO", value: constants?.serviceType?.VIDEO },
+
+
   ];
 
   const columns = [
@@ -106,7 +119,7 @@ export default function AllSessionHistory({user_id}) {
       dataIndex: "mode",
       render: (text, record) => {
         return (
-          Object.entries(constants?.serviceType||{}).find(
+          Object.entries(constants?.serviceType || {}).find(
             ([key, val]) => val === record?.mode
           )?.[0] || "-"
         );
@@ -127,8 +140,11 @@ export default function AllSessionHistory({user_id}) {
     {
       title: "Total Amount",
       dataIndex: "total_amount",
-      render: (amount) => `₹${amount || 0}`,
+      render: (amount ,record) => {
+        return  record?.status === constants?.sessionStatus?.COMPLETED ? `₹${amount} `||0 : "-"
+      },
     },
+
     {
       title: "Status",
       dataIndex: "status",
@@ -144,9 +160,17 @@ export default function AllSessionHistory({user_id}) {
     {
       title: "Action",
       dataIndex: "_id",
-      width: 70,
+      width: 80,
       render: (v, row) => (
         <Space align="center">
+          {/* <Popconfirm title="Delete?">
+            <Button
+              size="small"
+              type="primary"
+              danger
+              icon={<DeleteOutlined />}
+            />
+          </Popconfirm> */}
           <Button
             type="primary"
             size="small"
@@ -170,6 +194,7 @@ export default function AllSessionHistory({user_id}) {
           page: res?.pagination?.currentPage,
           total: res?.pagination?.totalItems,
         });
+        setExtraData(res?.stats || {})
       })
       .catch(() => {
         message.error("Failed to fetch data");
@@ -186,7 +211,9 @@ export default function AllSessionHistory({user_id}) {
     bordered: true,
     loading,
     size: "small",
-    title: () => <Search {...{ qData, setQData, list, PAYMENT_STATUS,SESSION_STATUS }} />,
+    title: () => (
+      <Search {...{ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS, SESSION_MODE }} />
+    ),
 
     showHeader: true,
     footer: () => <Pagination {...{ qData, setQData }} />,
@@ -201,19 +228,88 @@ export default function AllSessionHistory({user_id}) {
       bordered={false}
       size="small"
       title={
-        <Space>
-          <Button
-            type="dashed"
-            danger
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-          >
-            Back
-          </Button>
-          List of Sessions
-        </Space>
+        <>
+          <Row gutter={16} justify="space-between" align="middle">
+            <Col span={6} >
+              <Space style={{ paddingBottom: 5, paddingTop: 5 }}>
+                {/* <Button
+                  type="dashed"
+                  danger
+                  icon={<ArrowLeftOutlined />}
+                  onClick={() => navigate(-1)}
+                >
+                  Back
+                </Button> */}
+                List of Sessions
+              </Space>
+            </Col>
+            {/* <Col span={6} justify="end" align="right">
+              <Statistic
+                title={null}
+                value={extraData?.overall_earning || 0}
+                prefix="Total Earning : ₹"
+                valueStyle={{
+                  fontSize: 16,
+                  fontWeight: 500,
+                }}
+              />
+            </Col> */}
+          </Row>
+
+          <Row gutter={[16, 5]} style={{ marginBottom: 16 }}>
+            <Col span={8} >
+              <Card size="small" >
+                <Statistic title="Total" value={extraData?.total_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={8}>
+              <Card size="small">
+                <Statistic title="Attempted" value={extraData?.attempted_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={8}>
+              <Card size="small">
+                <Statistic title="Unattempted" value={extraData?.non_attempted_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={24}>
+
+
+              <Card size="small" >
+                <Row>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Total: <Text strong>₹{extraData?.revenue?.total_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Astrologer Share: <Text strong>₹{extraData?.revenue?.astrologer_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Admin Share: <Text strong>₹{extraData?.revenue?.admin_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+
+                </Row>
+              </Card>
+
+            </Col>
+          </Row>
+        </>
       }
-      extra={<Row justify="end" gutter={12} align="middle"></Row>}
+
     >
       <Table
         {...tableProps}
@@ -223,14 +319,14 @@ export default function AllSessionHistory({user_id}) {
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
       <ViewModal ref={viewModalRef} {...{ constants }} />
-    </Card>
+    </Card >
   );
 }
 
-function Search({ qData, setQData, list, PAYMENT_STATUS,SESSION_STATUS }) {
+function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS, SESSION_MODE }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
+    <Form onSubmitCapture={() => {
+      qData.page = 1 // Reset page on search
       list();
     }}>
       <Row gutter={[12, 12]}>
@@ -243,7 +339,7 @@ function Search({ qData, setQData, list, PAYMENT_STATUS,SESSION_STATUS }) {
           />
         </Col>
 
-        <Col span={5}>
+        {/* <Col span={5}>
           <Select
             placeholder="Filter by Payment Status"
             value={qData?.payment_status || undefined}
@@ -252,7 +348,7 @@ function Search({ qData, setQData, list, PAYMENT_STATUS,SESSION_STATUS }) {
             allowClear
             options={PAYMENT_STATUS || []}
           ></Select>
-        </Col>
+        </Col> */}
 
         <Col span={5}>
           <Select
@@ -262,6 +358,17 @@ function Search({ qData, setQData, list, PAYMENT_STATUS,SESSION_STATUS }) {
             style={{ width: "100%" }}
             allowClear
             options={SESSION_STATUS || []}
+          ></Select>
+        </Col>
+
+        <Col span={5}>
+          <Select
+            placeholder="Filter by Mode"
+            value={qData?.mode || undefined}
+            onChange={(value) => setQData({ ...qData, mode: value })}
+            style={{ width: "100%" }}
+            allowClear
+            options={SESSION_MODE || []}
           ></Select>
         </Col>
 
