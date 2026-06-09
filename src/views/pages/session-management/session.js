@@ -139,8 +139,8 @@ export default function AllSession() {
     {
       title: "Total Amount",
       dataIndex: "total_amount",
-      render: (amount ,record) => {
-        return  record?.status === constants?.sessionStatus?.COMPLETED ? `₹${amount} `||0 : "-"
+      render: (amount, record) => {
+        return record?.status === constants?.sessionStatus?.COMPLETED ? `₹${amount} ` || 0 : "-"
       },
     },
 
@@ -153,6 +153,30 @@ export default function AllSession() {
             ([key, val]) => val === record?.status
           )?.[0] || "-"
         );
+      },
+    },
+    {
+      title: "Reason",
+      dataIndex: "status_reason",
+      render: (value) => {
+        try {
+          const reason = Object?.entries(
+            util?.constants?.()?.SERVICE?.STATUS_REASON || {}
+          )
+            .flatMap(([_, reasons]) =>
+              Object?.entries(reasons || {})
+            )
+            .find(([_, val]) => val === value)?.[0];
+
+          return reason
+            ? reason
+              .replaceAll("_", " ")
+              .toLowerCase()
+              .replace(/\b\w/g, (c) => c.toUpperCase())
+            : "-";
+        } catch {
+          return "-";
+        }
       },
     },
 

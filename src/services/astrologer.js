@@ -34,4 +34,9 @@ export default class service {
     return axios.get(this.baseURL + "/astrologer-priority/fetch-all", { params: data });
   }
 
+
+   static listAstrologerActivity(data) {
+    return axios.get(this.baseURL + "/astrologer-activity", { params: data });
+  }
+
 }

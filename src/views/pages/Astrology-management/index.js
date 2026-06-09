@@ -6,6 +6,7 @@ import AstrologerPoojaBookingHistory from "./astroPoojaBookingHistory/astrologer
 import AstroLedger from "./astroLedger";
 import AstroWithDrawRequest from "./astroWithDrawRequest";
 import SalarySlip from "./salarySlip";
+import ActivityAnalytics from "./activityAnalytics";
 
 const { TabPane } = Tabs;
 
@@ -40,6 +41,10 @@ export default function AstrologerDetail({ data }) {
 
         <TabPane tab="Salary Slip" key="5">
           <SalarySlip userId={data?.astrologerDetails?._id} />
+        </TabPane>
+
+         <TabPane tab="Activity Analytics" key="6">
+          <ActivityAnalytics astrologerId={data?.astrologerDetails?._id} />
         </TabPane>
       </Tabs>
 
