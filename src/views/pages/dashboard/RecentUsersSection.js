@@ -11,7 +11,7 @@ const safeNum = (v) => (typeof v === "number" ? v : 0);
 
 /* ---------- STYLES ---------- */
 const titleStyle = { fontSize: 12, color: "#ffd6d9" };
-const valueStyle = { fontSize: 18, fontWeight: 700, color: "#fff" };
+const valueStyle = { fontSize: 16, fontWeight: 700, color: "#fff",whiteSpace: "nowrap" };
 
 /* ---------- SMALL CARD ---------- */
 const UserStatCard = ({ title, icon, value }) => (

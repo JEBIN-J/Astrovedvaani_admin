@@ -9,7 +9,7 @@ const safeAmt = (v) => (typeof v === "number" ? v : 0);
 
 /* ---------- STYLES ---------- */
 const titleStyle = { fontSize: 12, color: "#ffd6d9" };
-const valueStyle = { fontSize: 18, fontWeight: 700, color: "#fff" };
+const valueStyle = { fontSize: 16, fontWeight: 700, color: "#fff",whiteSpace: "nowrap" };
 
 /* ---------- UNIFIED SMALL CARD ---------- */
 const BalanceStatCard = ({ title, primary, secondary }) => (
@@ -22,6 +22,7 @@ const BalanceStatCard = ({ title, primary, secondary }) => (
         padding: 12,
         color: "#fff",
         height: "100%",
+        
       },
     }}
   >
@@ -33,7 +34,7 @@ const BalanceStatCard = ({ title, primary, secondary }) => (
         <Col span={12}>
           <Statistic
             title={<span style={titleStyle}>{primary?.label}</span>}
-            value={safeAmt(primary.value)}
+            value={safeAmt(primary?.value)}
             prefix={primary?.currency ? "₹" : undefined}
             valueStyle={valueStyle}
           />
