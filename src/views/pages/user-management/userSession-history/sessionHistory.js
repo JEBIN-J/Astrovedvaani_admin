@@ -196,8 +196,8 @@ export default function AllSessionHistory({user_id}) {
         });
         setExtraData(res?.stats || {})
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }

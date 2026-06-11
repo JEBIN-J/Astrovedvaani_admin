@@ -46,9 +46,9 @@ export default function ActivityAnalytics({ astrologerId }) {
             .then((res) => {
                 setActivityData(res?.data);
             })
-            .catch(() => {
-                message.error("Failed to fetch data");
-            })
+            .catch((e) => {
+        message.error(e?.message||"");
+      })
             .finally(() => setLoading(false));
     }
 
