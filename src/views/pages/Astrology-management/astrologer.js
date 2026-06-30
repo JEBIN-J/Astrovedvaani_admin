@@ -67,7 +67,7 @@ export default function Astrologer() {
   const [qData, setQData] = useState({
     page: 1,
     limit: 10,
-    role: astrologerConstants?.role || 103,
+    role: astrologerConstants?.role,
     includeAstrologerDetails: true,
   });
 
@@ -114,6 +114,12 @@ export default function Astrologer() {
       title: "Mobile Number",
       dataIndex: "mobileNumber",
     },
+
+    // {
+    //   title: "Rating",
+    //   dataIndex: "rating",
+    // },
+
     {
       title: "Experience",
       width: 100,
@@ -146,7 +152,6 @@ export default function Astrologer() {
         const displayText = text?.length > 5 ? text?.slice(0, 5) + "..." : text;
 
         return (
-
           <Tooltip title={text}>
             <span>{displayText}</span>
           </Tooltip>

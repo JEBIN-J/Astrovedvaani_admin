@@ -27,7 +27,7 @@ const StatCard = ({ title, icon, data }) => {
       size="small"
       styles={{
         body: {
-          background: "#7A1826",
+          background: "#1C3A70",
           borderRadius: 10,
           color: "#fff",
           padding: 10,

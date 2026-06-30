@@ -25,7 +25,7 @@ const CommCard = ({ title, icon, data }) => {
       hoverable
       styles={{
         body: {
-          background: "#7A1826",
+          background: "#1C3A70",
           color: "#fff",
           borderRadius: 12,
           padding: 12,
@@ -100,7 +100,7 @@ const LiveCard = ({ data }) => {
       hoverable
       styles={{
         body: {
-          background: "#7A1826",
+          background: "#1C3A70",
           color: "#fff",
           borderRadius: 12,
           padding: 12,

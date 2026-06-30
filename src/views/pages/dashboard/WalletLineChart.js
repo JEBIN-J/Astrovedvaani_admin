@@ -31,7 +31,7 @@ const WalletLineChart = ({ wallet }) => {
     lineStyle: {
       lineWidth: 3,
     },
-    color: "#7A1826",
+    color: "#1C3A70",
     tooltip: {
       showMarkers: true,
       formatter: (datum) => ({

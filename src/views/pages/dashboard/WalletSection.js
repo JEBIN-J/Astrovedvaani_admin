@@ -17,7 +17,7 @@ const WalletStatCard = ({ title, primary, secondary }) => (
     hoverable
     styles={{
       body: {
-        background: "#7A1826",
+        background: "#1C3A70",
         borderRadius: 12,
         padding: 12,
         color: "#fff",
