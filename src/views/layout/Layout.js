@@ -35,7 +35,7 @@ export default function MyLayout() {
       <Layout>
         <Layout.Sider
           width={250}
-          style={{ overflow: "auto", padding: 0, background: "#1C3A70" }}
+          style={{ overflow: "auto", padding: 0, background: "#7A1826" }}
           collapsible={false}
           collapsed={collapsed}
         >
@@ -58,7 +58,7 @@ export default function MyLayout() {
                 />
               ) : (
                 <img
-                  style={{ paddingTop: "8px", height: "auto", width: "50px" }}
+                  style={{ paddingTop: "8px", height: "auto", width: "70px" }}
                   src="/logo.png"
                 />
               )}{" "}

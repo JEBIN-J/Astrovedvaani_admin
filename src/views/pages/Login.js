@@ -13,10 +13,10 @@ export default function Login() {
         service.login({ ...data }).then(res => {
             console.log("Login response", res);
             // message.success(res.message);
-             util.setUserData(res);
-             window.location.reload();
+            util.setUserData(res);
+            window.location.reload();
         }).catch((err) => {
-           message.error(err.message);
+            message.error(err.message);
         }).finally(() => {
             setAjxRequesting(false);
         });
@@ -24,15 +24,24 @@ export default function Login() {
 
     return (
         <>
-            <div style={{ background: "#1C3A70", height: '100vh' }}>
+            <div style={{ background: "#7A1826", height: '100vh' }}>
                 <div span={24} className="login-form-logo">
                     <Row justify="center">
                         <Col span={24} >
                             <Row justify="center">
                                 <Col>
-                                    {/* <Logo height={100} width={400} /> */}
-                                    {/* <img height={112} width={190} src='/logo.png'/>//astroup */}
-                                     <img  src='/logo.png' style={{height:'100px'}}/>
+                                    <img
+                                        src="/logo.png"
+                                        alt="Logo"
+                                        style={{
+                                            width: "180px",
+                                            height: "auto",
+                                            objectFit: "contain",
+                                             margin: "-10px",
+                                            display: "block",
+                                           
+                                        }}
+                                    />
                                 </Col>
                             </Row>
                         </Col>

@@ -2,7 +2,7 @@
   "components": {
     "Button": {
       "colorLink": "#1677ff",
-      "colorPrimaryActive": "#1C3A70"
+      "colorPrimaryActive": "#7A1826"
     },
     "Input": {
       "colorBgContainer": "#f5faffc4"
@@ -14,7 +14,7 @@
     },
     "Menu": {
       "colorPrimary": "#003d78",
-      "colorItemBg": "#1C3A70",
+      "colorItemBg": "#7A1826",
       "colorItemBgHover": "rgba(255, 255, 255, 0.6)",
       "colorItemBgActive": "rgba(0, 0, 0, 0.06)",
       "colorSubItemBg": "rgba(0, 0, 0, 0.02)",
@@ -22,7 +22,7 @@
       "colorItemText": "white",
       "colorItemTextHoverHorizontal": "#003D78",
       "colorItemTextSelected": "#003C77",
-      "colorGroupTitle": "#1C3A70",
+      "colorGroupTitle": "#7A1826",
       "colorItemBgSelectedHorizontal": "#003D78",
       "colorTextLightSolid": "black",
       "radiusItem": 0,
@@ -37,7 +37,7 @@
       "lineWidthBold": 0
     },
     "Tabs": {
-      "colorBgContainer": "#1C3A70",
+      "colorBgContainer": "#7A1826",
       "colorPrimary": "white",
       "inkBarColor": "red"
     },
@@ -49,7 +49,7 @@
   },
   "token": {
     "colorInfo": "white",
-    "colorPrimary": "#1C3A70",
+    "colorPrimary": "#7A1826",
     "colorSecondary":"#229955",
     "colorBgLayout": "#f5faffc4"
   }

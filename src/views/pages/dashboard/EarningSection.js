@@ -23,7 +23,7 @@ const EarningSummaryCard = ({ data }) => {
     <Card
       styles={{
         body: {
-          background: "#1C3A70",
+          background: "#7A1826",
           borderRadius: 12,
           padding: 14,
           color: "#fff",
@@ -84,7 +84,7 @@ const ServiceEarningCard = ({ title, icon, data }) => {
       hoverable
       styles={{
         body: {
-          background: "#1C3A70",
+          background: "#7A1826",
           borderRadius: 12,
           padding: 12,
           color: "#fff",
