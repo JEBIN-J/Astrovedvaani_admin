@@ -642,8 +642,8 @@ const AddForm = forwardRef(
                             : []
                         } // wrap single value in array
                         count={1} // single file only
-                        // requiredWidth={310}
-                        // requiredHeight={192}
+                        requiredWidth={310}
+                        requiredHeight={192}
                         onChange={(v) =>
                           setData({
                             ...data,
