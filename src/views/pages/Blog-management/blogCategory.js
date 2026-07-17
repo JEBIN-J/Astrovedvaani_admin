@@ -234,7 +234,7 @@ export default function BlogCategory() {
         dataSource={data?.length ? data : []}
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
-     <AddForm
+      <AddForm
         ref={addNewModalRef}
         list={list}
         constants={constants}
@@ -296,9 +296,14 @@ const AddForm = forwardRef(({ list, constants }, ref) => {
         setOpen(false);
       })
       .catch((err) => {
-        AntdMsg(err.message, "error");
+        const errorMessage =
+          err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          err?.message ||
+          "Something went wrong";
+
+        AntdMsg(errorMessage, "error");
       })
-      .finally(() => setAjxRequesting(false));
   };
 
   const saveEdit = () => {
