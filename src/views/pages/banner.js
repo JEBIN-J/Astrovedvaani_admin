@@ -17,6 +17,7 @@ import {
   Modal,
   Select,
   Switch,
+  DatePicker,
   Cascader,
 } from "antd";
 import {
@@ -503,30 +504,96 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
               </Col>
             )}
 
-            <Col span={24}>
-              <Form.Item
-                label="Upload Cover Image"
-                extra={
-                  <span style={{ fontSize: "12px", color: "#888" }}>
-                    Recommended:size 2048×596px (max 5 MB) for good design
-                    standards.
-                  </span>
-                }
-              >
-                <UploadImage
-                  value={data?.imageUrl ? [{ url: data?.imageUrl }] : []} // wrap single value in array
-                  count={1} // single file only
-                  // requiredWidth={2048}
-                  // requiredHeight={596}
-                  onChange={(v) =>
-                    handleChange({
-                      imageUrl: v?.[0]?.url || "", // store only first file's URL
-                    })
+            {!data?.isPromotional ? (
+              <Col span={24}>
+                <Form.Item
+                  label="Upload Cover Image"
+                  extra={
+                    <span style={{ fontSize: "12px", color: "#888" }}>
+                      Recommended size: 2048×596px (max 5 MB) for good design standards.
+                    </span>
                   }
-                  listType="picture-card"
+                >
+                  <UploadImage
+                    value={data?.imageUrl ? [{ url: data?.imageUrl }] : []}
+                    count={1}
+                    onChange={(v) =>
+                      handleChange({
+                        imageUrl: v?.[0]?.url || "",
+                      })
+                    }
+                    listType="picture-card"
+                  />
+                </Form.Item>
+              </Col>
+            ) : (
+              <Col span={24}>
+                <Form.Item
+                  label="Upload Promotional Image"
+                  extra={
+                    <span style={{ fontSize: "12px", color: "#888" }}>
+                      Recommended size: 1080 × 1920 px (max 5 MB) for promotional banner.
+                    </span>
+                  }
+                >
+                  <UploadImage
+                    value={data?.promotionalImageUrl ? [{ url: data?.promotionalImageUrl }] : []}
+                    count={1}
+                    onChange={(v) =>
+                      handleChange({
+                        promotionalImageUrl: v?.[0]?.url || "",
+                      })
+                    }
+                    listType="picture-card"
+                  />
+                </Form.Item>
+              </Col>
+            )}
+
+            <Col span={24}>
+              <Form.Item label="Is Promotional" valuePropName="checked">
+                <Switch
+                  checked={data?.isPromotional}
+                  onChange={(checked) =>
+                    setData({ ...data, isPromotional: checked })
+                  }
                 />
               </Form.Item>
             </Col>
+
+            {data?.isPromotional && (
+              <>
+                <Col span={12}>
+                  <Form.Item label="Start Date" required>
+                    <DatePicker
+                      showTime
+                      style={{ width: "100%" }}
+                      value={data?.startDate ? moment(data.startDate) : null}
+                      onChange={(date) =>
+                        handleChange({
+                          startDate: date ? date.toISOString() : "",
+                        })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item label="End Date" required>
+                    <DatePicker
+                      showTime
+                      style={{ width: "100%" }}
+                      value={data?.endDate ? moment(data.endDate) : null}
+                      onChange={(date) =>
+                        handleChange({
+                          endDate: date ? date.toISOString() : "",
+                        })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+              </>
+            )}
 
             {/* <Col span={24}>
               <Form.Item label="Upload Cover Image">

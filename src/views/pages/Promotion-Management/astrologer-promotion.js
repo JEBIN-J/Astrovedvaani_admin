@@ -38,8 +38,11 @@ export default function PromotionManagement() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [qData, setQData] = useState({ page: 1, limit: 10 });
-
+const [qData, setQData] = useState({
+  page: 1,
+  limit: 10,
+  total: 0,
+});
   const addModalRef = useRef();
 
   const columns = [
@@ -74,19 +77,50 @@ export default function PromotionManagement() {
     },
   ];
 
-  const list = () => {
-    setLoading(true);
-    promotionService.listPromotions(qData)
-      .then((res) => setData(res?.data?.map((v) => ({ ...v, key: v._id })) || []))
-      .catch((e) => message.error(e?.message || "Failed to load promotions"))
-      .finally(() => setLoading(false));
-  };
+const list = () => {
+  setLoading(true);
+
+  promotionService
+    .listPromotions(qData)
+    .then((res) => {
+      setData((res?.data || []).map((v) => ({ ...v, key: v._id })));
+
+      setQData((prev) => ({
+        ...prev,
+        total: res?.pagination?.totalItems || 0,
+      }));
+    })
+    .catch((e) => message.error(e?.message || "Failed to load promotions"))
+    .finally(() => setLoading(false));
+};
 
   const handleDelete = (id) => {
     promotionService.deletePromotion(id)
       .then(() => { message.success("Promotion deleted successfully"); list(); })
       .catch((err) => message.error(err?.message));
   };
+
+   const tableColumns = columns.map((item) => ({ ...item, ellipsis: false }));
+  
+    tableColumns[0].fixed = true;
+    tableColumns[tableColumns.length - 1].fixed = "right";
+  
+    const tableProps = {
+      bordered: true,
+      loading,
+      title: () => (
+        <Search
+          {...{
+            qData,
+            setQData,
+            list,
+          }}
+        />
+      ),
+      size: "small",
+      showHeader: true,
+    };
+  
 
   useEffect(() => { list(); }, [qData.page, qData.limit]);
 
@@ -108,11 +142,40 @@ export default function PromotionManagement() {
         </Button>
       }
     >
-      <Table bordered loading={loading} columns={columns} dataSource={data} pagination={false} />
+      <Table  {...tableProps} bordered loading={loading} scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }} columns={tableColumns} dataSource={data}  pagination={{ position: ["none"], pageSize: qData.limit }} />
       <Pagination {...{ qData, setQData }} />
 
       <PromotionForm ref={addModalRef} list={list} />
     </Card>
+  );
+}
+
+function Search({ qData, setQData, list }) {
+  return (
+    <Form
+      onSubmitCapture={() => {
+        qData.page = 1; // Reset page on search
+        list();
+      }}
+    >
+      <Row gutter={[12, 12]}>
+        <Col span={6}>
+          <Input
+            placeholder="Search"
+            value={qData.key}
+            onChange={(e) => setQData({ ...qData, search: e.target.value })}
+            allowClear
+          />
+        </Col>
+
+        {/* Search Button */}
+        <Col span={3}>
+          <Button type="primary" htmlType="submit">
+            Search
+          </Button>
+        </Col>
+      </Row>
+    </Form>
   );
 }
 
@@ -138,11 +201,7 @@ const PromotionForm = forwardRef(({ list }, ref) => {
         title: "",
         isActive: true,
         astrologers: [],
-        services: [
-          { service_type: 400, promotional_rate: 5, commission_pct: 20 },
-          { service_type: 401, promotional_rate: 5, commission_pct: 25 },
-          { service_type: 402, promotional_rate: 5, commission_pct: 30 },
-        ],
+        services: [],
       });
     },
   }));
@@ -297,9 +356,9 @@ function PromotionServicesTable({ services, onChange }) {
               value={rec.service_type}
               onChange={(v) => handleChange(i, "service_type", v)}
               options={[
-                { label: "Chat (400)", value: 400 },
-                { label: "Call (401)", value: 401 },
-                { label: "Video (402)", value: 402 },
+                { label: "Chat", value: 400 },
+                { label: "Call", value: 401 },
+                { label: "Video", value: 402 },
               ]}
             />
           ),
@@ -338,7 +397,14 @@ function PromotionServicesTable({ services, onChange }) {
           type="dashed"
           block
           onClick={() =>
-            onChange([...services, { service_type: 400, promotional_rate: 5, commission_pct: 20 }])
+            onChange([
+              ...services,
+              {
+                service_type: undefined,
+                promotional_rate: "",
+                commission_pct: "",
+              },
+            ])
           }
         >
           + Add Service
