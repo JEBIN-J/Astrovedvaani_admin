@@ -410,6 +410,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                     { label: "Product", value: bannerConstants?.type?.PRODUCT_PAGE },
                     { label: "Astrologer", value: bannerConstants?.type?.ASTROLOGER_LISTING_PAGE },
                     { label: "Pooja", value: bannerConstants?.type?.POOJA_PAGE },
+                    { label: "Recharge", value: 8400 },
                   ]}
                 />
               </Form.Item>
