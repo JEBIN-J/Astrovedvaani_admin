@@ -31,6 +31,7 @@ import {
   EyeOutlined,
   PlusOutlined,
   ArrowLeftOutlined,
+  VerticalAlignBottomOutlined,
 } from "@ant-design/icons";
 import React, {
   useEffect,
@@ -81,10 +82,14 @@ export default function ProductBooking() {
   const assignedAstrologerModalRef = useRef();
 
   const BOOKINGH_STATUS = [
-    { label: "COMPLETED", value: bookingConstants?.STATUS?.COMPLETED },
-    { label: "CANCELLED", value: bookingConstants?.STATUS?.CANCELLED },
-    { label: "PENDING", value: bookingConstants?.STATUS?.PENDING },
+    { label: "PLACED", value: util.constants()?.ORDER?.STATUS?.PLACED },
+    { label: "PROCESSING", value: util.constants()?.ORDER?.STATUS?.PROCESSING },
+    { label: "SHIPPED", value: util.constants()?.ORDER?.STATUS?.SHIPPED },
+    { label: "DELIVERED", value: util.constants()?.ORDER?.STATUS?.DELIVERED },
+    { label: "CANCELLED", value: util.constants()?.ORDER?.STATUS?.CANCELLED },
+    { label: "PENDING", value: util.constants()?.ORDER?.STATUS?.PENDING },
   ];
+
 
   const PAYMENT_STATUS = [
     { label: "PENDING", value: paymentConstants?.STATUS?.PENDING },
@@ -204,7 +209,7 @@ export default function ProductBooking() {
     {
       title: "Action",
       dataIndex: "_id",
-      width: 80,
+      width: 100,
       render: (v, row) => (
         <Space>
           <Popconfirm
@@ -226,6 +231,18 @@ export default function ProductBooking() {
             icon={<EditOutlined />}
             onClick={() => addNewModalRef.current.openForm(row)}
           />
+          {row?.invoice && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<VerticalAlignBottomOutlined />}
+              onClick={() => {
+                if (row?.invoice?.invoiceUrl) {
+                  window.open(row.invoice.invoiceUrl, "_blank");
+                }
+              }}
+            />
+          )}
         </Space>
       ),
     },
@@ -244,8 +261,8 @@ export default function ProductBooking() {
           total: res?.pagination?.totalItems,
         });
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }
@@ -401,14 +418,12 @@ export default function ProductBooking() {
                         <br />
                         {record?.review ? (
                           <Tooltip
-                            title={`${record?.review}${
-                              record?.rating ? ` (${record?.rating})` : ""
-                            }`}
+                            title={`${record?.review}${record?.rating ? ` (${record?.rating})` : ""
+                              }`}
                           >
                             <Text>
-                              {`${record?.review?.slice(0, 20)}${
-                                record?.review.length > 20 ? "..." : ""
-                              }`}
+                              {`${record?.review?.slice(0, 20)}${record?.review.length > 20 ? "..." : ""
+                                }`}
                               {record?.rating ? ` (${record?.rating})` : ""}
                             </Text>
                           </Tooltip>
@@ -536,17 +551,15 @@ export default function ProductBooking() {
                     <Col span={24}>
                       <p>
                         <strong>Address:</strong>
-                        {`${record?.shipping_address?.line1 || ""}, ${
-                          record?.shipping_address?.line2 || ""
-                        }`}
+                        {`${record?.shipping_address?.line1 || ""}, ${record?.shipping_address?.line2 || ""
+                          }`}
                       </p>
                     </Col>
                     <Col span={24}>
                       <p>
                         <strong>City/State/Pincode:</strong>
-                        {`${record?.shipping_address?.city || ""}, ${
-                          record?.shipping_address?.state || ""
-                        }, ${record?.shipping_address?.pincode || ""}`}
+                        {`${record?.shipping_address?.city || ""}, ${record?.shipping_address?.state || ""
+                          }, ${record?.shipping_address?.pincode || ""}`}
                       </p>
                     </Col>
                     <Col span={12}>
@@ -697,11 +710,11 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
       setData(
         dt
           ? {
-              _id: dt?._id,
-              tracking_status: dt?.tracking_status,
-              payment_status: dt?.payment_status,
-              remarks: dt?.remarks,
-            }
+            _id: dt?._id,
+            tracking_status: dt?.tracking_status,
+            payment_status: dt?.payment_status,
+            remarks: dt?.remarks,
+          }
           : {}
       );
     },
@@ -783,7 +796,7 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            {/* <Col span={12}>
               <Form.Item label="Payment Status">
                 <Select
                   value={data?.payment_status}
@@ -792,7 +805,7 @@ const AddForm = forwardRef(({ list, BOOKINGH_STATUS, PAYMENT_STATUS }, ref) => {
                   options={PAYMENT_STATUS || []}
                 ></Select>
               </Form.Item>
-            </Col>
+            </Col> */}
 
             <Col span={24}>
               <Form.Item label="Admin Remarks">

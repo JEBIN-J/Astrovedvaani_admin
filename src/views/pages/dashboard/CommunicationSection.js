@@ -14,11 +14,7 @@ const statTitle = (text) => (
   <span style={{ color: "#fff", fontSize: 12 }}>{text}</span>
 );
 
-const statValue = {
-  color: "#fff",
-  fontWeight: 700,
-  fontSize: 18,
-};
+const statValue = {fontSize: 16, fontWeight: 700, color: "#fff",whiteSpace: "nowrap"};
 
 /* ---------- CHAT / CALL / VIDEO CARD ---------- */
 const CommCard = ({ title, icon, data }) => {

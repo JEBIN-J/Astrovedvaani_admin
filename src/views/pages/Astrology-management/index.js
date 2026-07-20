@@ -5,6 +5,8 @@ import AstrologerSessionHistory from "./astrologerSession-history/sessionHistory
 import AstrologerPoojaBookingHistory from "./astroPoojaBookingHistory/astrologerPoojaBooking-history";
 import AstroLedger from "./astroLedger";
 import AstroWithDrawRequest from "./astroWithDrawRequest";
+import SalarySlip from "./salarySlip";
+import ActivityAnalytics from "./activityAnalytics";
 
 const { TabPane } = Tabs;
 
@@ -24,20 +26,28 @@ export default function AstrologerDetail({ data }) {
         </TabPane>
         {/* Tab 2 */}
         <TabPane tab="Session History" key="2">
-          <AstrologerSessionHistory astrologer_id={data?.astrologerDetails?._id}/>
+          <AstrologerSessionHistory astrologer_id={data?.astrologerDetails?._id} />
         </TabPane>
 
         {/* Tab 3 */}
         <TabPane tab="Transaction History" key="3">
-          <AstroLedger userId={data?._id}/>
+          <AstroLedger userId={data?._id} />
         </TabPane>
 
         <TabPane tab="Withdrawal History" key="4">
-          <AstroWithDrawRequest astrologerId={data?.astrologerDetails?._id}/>
+          <AstroWithDrawRequest astrologerId={data?.astrologerDetails?._id} />
+        </TabPane>
+
+
+        <TabPane tab="Salary Slip" key="5">
+          <SalarySlip userId={data?.astrologerDetails?._id} />
+        </TabPane>
+
+         <TabPane tab="Activity Analytics" key="6">
+          <ActivityAnalytics astrologerId={data?.astrologerDetails?._id} />
         </TabPane>
       </Tabs>
 
-      
     </div>
   );
 }

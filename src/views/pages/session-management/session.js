@@ -21,6 +21,8 @@ import {
   Divider,
   List,
   DatePicker,
+  Statistic,
+  Typography,
 } from "antd";
 import {
   DeleteOutlined,
@@ -45,20 +47,23 @@ import moment from "moment";
 import util from "../../../utils/util";
 import { Tabs } from "antd";
 // import CalendarAvailability from "./CalendarAvailability";
- 
+
 import dayjs from "dayjs";
 import SessionTabs from "./sessiontab";
 
 const { TabPane } = Tabs;
 const { RangePicker } = DatePicker;
+const { Text } = Typography;
 
 export default function AllSession() {
   const navigate = useNavigate();
   const [data, setData] = useState([]);
+  const [extraData, setExtraData] = useState({});
   const [loading, setLoading] = useState(false);
   const [constants, setConstants] = useState({
     serviceType: util.constants()?.SERVICE?.TYPE || {},
     paymentStatus: util.constants()?.PAYMENT?.STATUS || {},
+    sessionStatus: util?.constants().SERVICE?.STATUS || {},
     sessionStatus: util?.constants().SERVICE?.STATUS || {},
   });
 
@@ -82,7 +87,15 @@ export default function AllSession() {
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
     // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
-    { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+    // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
+  ];
+
+  const SESSION_MODE = [
+    { label: "CHAT", value: constants?.serviceType?.CHAT },
+    { label: "CALL", value: constants?.serviceType?.CALL },
+    { label: "VIDEO", value: constants?.serviceType?.VIDEO },
+
+
   ];
 
   const columns = [
@@ -105,7 +118,7 @@ export default function AllSession() {
       dataIndex: "mode",
       render: (text, record) => {
         return (
-          Object.entries(constants?.serviceType||{}).find(
+          Object.entries(constants?.serviceType || {}).find(
             ([key, val]) => val === record?.mode
           )?.[0] || "-"
         );
@@ -126,7 +139,45 @@ export default function AllSession() {
     {
       title: "Total Amount",
       dataIndex: "total_amount",
-      render: (amount) => `₹${amount || 0}`,
+      render: (amount, record) => {
+        return record?.status === constants?.sessionStatus?.COMPLETED ? `₹${amount} ` || 0 : "-"
+      },
+    },
+
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (text, record) => {
+        return (
+          Object.entries(constants?.sessionStatus || {}).find(
+            ([key, val]) => val === record?.status
+          )?.[0] || "-"
+        );
+      },
+    },
+    {
+      title: "Reason",
+      dataIndex: "status_reason",
+      render: (value) => {
+        try {
+          const reason = Object?.entries(
+            util?.constants?.()?.SERVICE?.STATUS_REASON || {}
+          )
+            .flatMap(([_, reasons]) =>
+              Object?.entries(reasons || {})
+            )
+            .find(([_, val]) => val === value)?.[0];
+
+          return reason
+            ? reason
+              .replaceAll("_", " ")
+              .toLowerCase()
+              .replace(/\b\w/g, (c) => c.toUpperCase())
+            : "-";
+        } catch {
+          return "-";
+        }
+      },
     },
 
     {
@@ -135,14 +186,14 @@ export default function AllSession() {
       width: 80,
       render: (v, row) => (
         <Space align="center">
-          <Popconfirm title="Delete?">
+          {/* <Popconfirm title="Delete?">
             <Button
               size="small"
               type="primary"
               danger
               icon={<DeleteOutlined />}
             />
-          </Popconfirm>
+          </Popconfirm> */}
           <Button
             type="primary"
             size="small"
@@ -166,9 +217,10 @@ export default function AllSession() {
           page: res?.pagination?.currentPage,
           total: res?.pagination?.totalItems,
         });
+        setExtraData(res?.stats || {})
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }
@@ -183,7 +235,7 @@ export default function AllSession() {
     loading,
     size: "small",
     title: () => (
-      <Search {...{ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }} />
+      <Search {...{ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS, SESSION_MODE }} />
     ),
 
     showHeader: true,
@@ -199,19 +251,88 @@ export default function AllSession() {
       bordered={false}
       size="small"
       title={
-        <Space>
-          <Button
-            type="dashed"
-            danger
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-          >
-            Back
-          </Button>
-          List of Sessions
-        </Space>
+        <>
+          <Row gutter={16} justify="space-between" align="middle">
+            <Col span={6} >
+              <Space style={{ paddingBottom: 5, paddingTop: 5 }}>
+                <Button
+                  type="dashed"
+                  danger
+                  icon={<ArrowLeftOutlined />}
+                  onClick={() => navigate(-1)}
+                >
+                  Back
+                </Button>
+                List of Sessions
+              </Space>
+            </Col>
+            {/* <Col span={6} justify="end" align="right">
+              <Statistic
+                title={null}
+                value={extraData?.overall_earning || 0}
+                prefix="Total Earning : ₹"
+                valueStyle={{
+                  fontSize: 16,
+                  fontWeight: 500,
+                }}
+              />
+            </Col> */}
+          </Row>
+
+          <Row gutter={[16, 5]} style={{ marginBottom: 16 }}>
+            <Col span={8} >
+              <Card size="small" >
+                <Statistic title="Total" value={extraData?.total_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={8}>
+              <Card size="small">
+                <Statistic title="Attempted" value={extraData?.attempted_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={8}>
+              <Card size="small">
+                <Statistic title="Unattempted" value={extraData?.non_attempted_sessions_count || 0} valueStyle={{ fontSize: 16 }} />
+              </Card>
+            </Col>
+
+            <Col span={24}>
+
+
+              <Card size="small" >
+                <Row>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Total: <Text strong>₹{extraData?.revenue?.total_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Astrologer Share: <Text strong>₹{extraData?.revenue?.astrologer_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+                  <Col span={8}>
+                    <Space direction="horizontal" >
+                      <Text>
+                        Admin Share: <Text strong>₹{extraData?.revenue?.admin_earning || 0}</Text>
+                      </Text>
+                    </Space>
+                  </Col>
+
+                </Row>
+              </Card>
+
+            </Col>
+          </Row>
+        </>
       }
-      extra={<Row justify="end" gutter={12} align="middle"></Row>}
+
     >
       <Table
         {...tableProps}
@@ -221,14 +342,14 @@ export default function AllSession() {
         scroll={{ y: "calc(100vh - 340px)", x: "calc(100vw - 387px)" }}
       />
       <ViewModal ref={viewModalRef} {...{ constants }} />
-    </Card>
+    </Card >
   );
 }
 
-function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }) {
+function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS, SESSION_MODE }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
+    <Form onSubmitCapture={() => {
+      qData.page = 1 // Reset page on search
       list();
     }}>
       <Row gutter={[12, 12]}>
@@ -241,7 +362,7 @@ function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }) {
           />
         </Col>
 
-        <Col span={5}>
+        {/* <Col span={5}>
           <Select
             placeholder="Filter by Payment Status"
             value={qData?.payment_status || undefined}
@@ -250,7 +371,7 @@ function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }) {
             allowClear
             options={PAYMENT_STATUS || []}
           ></Select>
-        </Col>
+        </Col> */}
 
         <Col span={5}>
           <Select
@@ -260,6 +381,17 @@ function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }) {
             style={{ width: "100%" }}
             allowClear
             options={SESSION_STATUS || []}
+          ></Select>
+        </Col>
+
+        <Col span={5}>
+          <Select
+            placeholder="Filter by Mode"
+            value={qData?.mode || undefined}
+            onChange={(value) => setQData({ ...qData, mode: value })}
+            style={{ width: "100%" }}
+            allowClear
+            options={SESSION_MODE || []}
           ></Select>
         </Col>
 

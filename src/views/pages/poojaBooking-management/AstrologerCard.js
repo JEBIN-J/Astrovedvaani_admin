@@ -162,8 +162,8 @@ export default function AstrologerCard({ asignData, setAsignData }) {
           total: res?.pagination?.totalItems,
         });
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }
@@ -178,8 +178,8 @@ export default function AstrologerCard({ asignData, setAsignData }) {
       .then((res) => {
         setAllReadyAsignAstrologer(res?.data?.[0] || {});
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }

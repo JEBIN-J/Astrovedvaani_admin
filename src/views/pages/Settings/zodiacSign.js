@@ -113,8 +113,8 @@ export default function ZodiacSign() {
         setData(res?.data?.map((v) => ({ ...v, key: v._id })));
       
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }

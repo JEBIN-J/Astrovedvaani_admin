@@ -57,12 +57,12 @@ export default function Services() {
   const addNewModalRef = useRef();
 
   const columns = [
-    {
-      title: "S.No",
-      dataIndex: "sno",
-      width: 50,
-      render: (text, record, index) => index + 1 + (qData.page - 1) * qData.limit,
-    },
+    // {
+    //   title: "S.No",
+    //   dataIndex: "sno",
+    //   width: 50,
+    //   render: (text, record, index) => index + 1 + (qData.page - 1) * qData.limit,
+    // },
     {
       title: "Name",
       dataIndex: "name",
@@ -124,8 +124,8 @@ export default function Services() {
           total: res?.pagination?.totalItems,
         });
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }

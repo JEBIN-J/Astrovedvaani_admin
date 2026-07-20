@@ -169,8 +169,8 @@ export default function WithDraw() {
           total: res?.pagination?.totalItems,
         });
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }
