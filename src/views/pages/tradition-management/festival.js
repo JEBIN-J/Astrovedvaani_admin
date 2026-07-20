@@ -260,7 +260,7 @@ export default function Festival() {
 function Search({ qData, setQData, list }) {
   return (
     <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
+      qData.page=1 
       list();
     }} >
       <Row gutter={[12, 12]}>

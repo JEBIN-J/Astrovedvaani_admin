@@ -51,14 +51,14 @@ export default function MyLayout() {
               {" "}
               {collapsed ? (
                 <img
-                  style={{ paddingTop: "10px", objectFit: "contain" }}
-                  height={48}
+                  style={{ objectFit: "contain" }}
+                  height={50}
                   width={60}
                   src="/logo.png"
                 />
               ) : (
                 <img
-                  style={{ paddingTop: "8px", height: "auto", width: "50px" }}
+                  style={{ height: "auto", width: "50px" }}
                   src="/logo.png"
                 />
               )}{" "}

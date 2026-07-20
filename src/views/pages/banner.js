@@ -17,6 +17,7 @@ import {
   Modal,
   Select,
   Switch,
+  DatePicker,
   Cascader,
 } from "antd";
 import {
@@ -156,8 +157,13 @@ export default function Banner() {
     servicesBanner
       .listBanner(qData)
       .then((res) => {
-        setData(res?.data?.map((v) => ({ ...v, key: v._id })));
-        setQData({
+        setData(
+          res?.data?.map((v) => ({
+            ...v,
+            key: v._id,
+            redirectId: v?.redirectData?._id || "",
+          }))
+        ); setQData({
           ...qData,
           limit: res?.pagination?.pageSize,
           page: res?.pagination?.currentPage,
@@ -341,7 +347,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
       saveAdd();
     }
   };
-  console.log("Image URL:", data);
+
   return (
     <Modal
       title={data._id ? "Edit Banner" : "Add Banner"}
@@ -389,6 +395,7 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                 />
               </Form.Item>
             </Col>
+
             <Col span={12}>
               <Form.Item label="Banner Type" required>
                 <Select
@@ -399,42 +406,26 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
                   }}
                   placeholder=""
                   options={[
-                    {
-                      label: "Blog",
-                      value: bannerConstants?.type?.BLOG_PAGE,
-                    },
-                    {
-                      label: "Product ",
-                      value: bannerConstants?.type?.PRODUCT_PAGE,
-                    },
-                    {
-                      label: "Astrologer",
-                      value: bannerConstants?.type?.ASTROLOGER_LISTING_PAGE,
-                    },
-                    {
-                      label: "Pooja",
-                      value: bannerConstants?.type?.POOJA_PAGE,
-                    },
+                    { label: "Blog", value: bannerConstants?.type?.BLOG_PAGE },
+                    { label: "Product", value: bannerConstants?.type?.PRODUCT_PAGE },
+                    { label: "Astrologer", value: bannerConstants?.type?.ASTROLOGER_LISTING_PAGE },
+                    { label: "Pooja", value: bannerConstants?.type?.POOJA_PAGE },
+                    { label: "Recharge", value: 8400 },
                   ]}
                 />
               </Form.Item>
             </Col>
+
+            {/* Conditional Selects for redirect (unchanged) */}
             {data?.bannerType === bannerConstants?.type?.BLOG_PAGE && (
               <Col span={12}>
                 <Form.Item label="Select Blog" required>
                   <Select
-                    showSearch={{
-                      optionFilterProp: ['label',],
-                    }}
+                    showSearch
                     placeholder="Select blog"
-                    value={data?.redirectData?.title}
+                    value={data?.redirectId}
                     onChange={(value) => handleChange({ redirectId: value })}
-                    options={(blog || []).map((b) => ({
-                      label: b?.label,
-                      value: b?.value,
-                      slug: b?.slug,
-                    }))}
-
+                    options={blog}
                   />
                 </Form.Item>
               </Col>
@@ -444,18 +435,11 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
               <Col span={12}>
                 <Form.Item label="Select Product" required>
                   <Select
-                    showSearch={{
-                      optionFilterProp: ['label',],
-                    }}
+                    showSearch
                     placeholder="Select product"
-                    value={data?.redirectData?.name}
-                    onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
-                    options={(product || []).map((b) => ({
-                      label: b?.label,
-                      value: b?.value,
-                      slug: b?.slug,
-                    }))}
-
+                    value={data?.redirectId}
+                    onChange={(value, option) => handleChange({ redirectId: value, slug: option?.slug })}
+                    options={product}
                   />
                 </Form.Item>
               </Col>
@@ -465,18 +449,11 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
               <Col span={12}>
                 <Form.Item label="Select Astrologer" required>
                   <Select
-                    showSearch={{
-                      optionFilterProp: ['label',],
-                    }}
+                    showSearch
                     placeholder="Select astrologer"
-                    value={data?.redirectData?._id}
-                    onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
-                    options={(astrologer || []).map((b) => ({
-                      label: b?.label,
-                      value: b?.value,
-                      slug: b?.slug,
-                    }))}
-
+                    value={data?.redirectId}
+                    onChange={(value, option) => handleChange({ redirectId: value, slug: option?.slug })}
+                    options={astrologer}
                   />
                 </Form.Item>
               </Col>
@@ -486,41 +463,44 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
               <Col span={12}>
                 <Form.Item label="Select Pooja" required>
                   <Select
-                    showSearch={{
-                      optionFilterProp: ['label',],
-                    }}
+                    showSearch
                     placeholder="Select pooja"
-                    value={data?.redirectData?.name}
-                    onChange={(value, slug) => handleChange({ redirectId: value, slug: slug?.slug })}
-                    options={(pooja || []).map((b) => ({
-                      label: b?.label,
-                      value: b?.value,
-                      slug: b?.slug,
-                    }))}
-
+                    value={data?.redirectId}
+                    onChange={(value, option) => handleChange({ redirectId: value, slug: option?.slug })}
+                    options={pooja}
                   />
                 </Form.Item>
               </Col>
             )}
 
+            {/* Unified Image Upload */}
             <Col span={24}>
               <Form.Item
-                label="Upload Cover Image"
+                label={
+                  data?.isPromotional
+                    ? "Upload Promotional Image"
+                    : "Upload Cover Image"
+                }
                 extra={
-                  <span style={{ fontSize: "12px", color: "#888" }}>
-                    Recommended:size 2048×596px (max 5 MB) for good design
-                    standards.
-                  </span>
+                  data?.isPromotional ? (
+                    <span style={{ fontSize: "12px", color: "#888" }}>
+                      Recommended size: 1080 × 1920 px (max 5 MB) for promotional banner.
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: "12px", color: "#888" }}>
+                      Recommended size: 2048 × 596 px (max 5 MB) for good design standards.
+                    </span>
+                  )
                 }
               >
                 <UploadImage
-                  value={data?.imageUrl ? [{ url: data?.imageUrl }] : []} // wrap single value in array
-                  count={1} // single file only
-                  requiredWidth={2048}
-                  requiredHeight={596}
+                  value={data?.imageUrl ? [{ url: data?.imageUrl }] : []}
+                  count={1}
+                  requiredWidth={data?.isPromotional ? 1080 : 2048}
+                  requiredHeight={data?.isPromotional ? 1920 : 596}
                   onChange={(v) =>
                     handleChange({
-                      imageUrl: v?.[0]?.url || "", // store only first file's URL
+                      imageUrl: v?.[0]?.url || "",
                     })
                   }
                   listType="picture-card"
@@ -528,18 +508,52 @@ const AddForm = forwardRef(({ list, bannerConstants, blog, product, pooja, astro
               </Form.Item>
             </Col>
 
-            {/* <Col span={24}>
-              <Form.Item label="Upload Cover Image">
-                <UploadImage
-                  value={data?.imageUrl ? data?.imageUrl : []}
-                  count={3}
-                  onChange={(v) =>{ 
-                    console.log("Image URL:", v?.[0]);
-                    handleChange({ imageUrl: v })}}
-                  listType="picture-card"
+            <Col span={24}>
+              <Form.Item label="Is Promotional" valuePropName="checked">
+                <Switch
+                  checked={data?.isPromotional}
+                  onChange={(checked) => {
+                    handleChange({ isPromotional: checked });
+                    // Optional: Clear image when toggling
+                    // if (checked) handleChange({ imageUrl: "" });
+                  }}
                 />
               </Form.Item>
-            </Col> */}
+            </Col>
+
+            {data?.isPromotional && (
+              <>
+                <Col span={12}>
+                  <Form.Item label="Start Date" required>
+                    <DatePicker
+                      showTime
+                      style={{ width: "100%" }}
+                      value={data?.startDate ? moment(data.startDate) : null}
+                      onChange={(date) =>
+                        handleChange({
+                          startDate: date ? date.toISOString() : "",
+                        })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item label="End Date" required>
+                    <DatePicker
+                      showTime
+                      style={{ width: "100%" }}
+                      value={data?.endDate ? moment(data.endDate) : null}
+                      onChange={(date) =>
+                        handleChange({
+                          endDate: date ? date.toISOString() : "",
+                        })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+              </>
+            )}
           </Row>
         </Form>
       </Spin>

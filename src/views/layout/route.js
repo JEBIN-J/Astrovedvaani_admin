@@ -42,6 +42,7 @@ import GstSetting from "../pages/Settings/gstSetting";
 import AstrologyService from "../pages/Astrology-service/astrologyservice";
 import RechargeCard from "../pages/card-management/rechargeCard";
 import RateRequest from "../pages/Astrology-management/raterequest";
+import PromotionManagement from "../pages/Promotion-Management/astrologer-promotion"
 
 import Support from "../pages/Settings/support";
 import { Rate } from "antd";
@@ -219,6 +220,21 @@ const routes = [
         icon: InsertRowRightOutlined,
         url: "/",
         component: AstrologyService,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
+    ],
+  },
+   {
+    title: "Prmotional Management",
+    icon: CalendarOutlined,
+    url: "/promotional-management",
+    roles: [roles.SUPER_ADMIN, roles.ADMIN],
+    children: [
+      {
+        title: "Promotional Management",
+        icon: InsertRowRightOutlined,
+        url: "/",
+        component: PromotionManagement,
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
     ],
