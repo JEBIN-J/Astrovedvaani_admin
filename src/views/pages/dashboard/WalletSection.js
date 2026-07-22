@@ -9,7 +9,7 @@ const safeAmt = (v) => (typeof v === "number" ? v : 0);
 
 /* ---------- STYLES ---------- */
 const titleStyle = { fontSize: 12, color: "#ffd6d9" };
-const valueStyle = { fontSize: 18, fontWeight: 700, color: "#fff" };
+const valueStyle = { fontSize: 16, fontWeight: 700, color: "#fff",whiteSpace: "nowrap" };
 
 /* ---------- UNIFIED SMALL CARD ---------- */
 const WalletStatCard = ({ title, primary, secondary }) => (
@@ -62,32 +62,9 @@ const WalletSection = ({ wallet }) => {
   if (!wallet) return null;
 
   return (
-    <Card title="Wallet Summary" style={{ marginTop: 24 }}>
-      {/* CURRENT BALANCE */}
-      <Card
-        styles={{
-          body: {
-            background: "#1C3A70",
-            borderRadius: 12,
-            padding: 16,
-            color: "#fff",
-            marginBottom: 16,
-          },
-        }}
-      >
-        <Space direction="vertical" size={8}>
-          <Space align="center">
-            <WalletOutlined />
-            <strong style={{ fontSize: 16 }}>Current Balance</strong>
-          </Space>
-
-          <Statistic
-            value={safeAmt(wallet?.currentBalance)}
-            prefix="₹"
-            valueStyle={{ fontSize: 28, fontWeight: 800, color: "#fff" }}
-          />
-        </Space>
-      </Card>
+    <Card title="Wallet Recharge Summary" style={{ marginTop: 24 }}>
+      
+     
 
       {/* ALL SMALL CARDS (ALIGNED) */}
       <Row gutter={[16, 16]} align="stretch">

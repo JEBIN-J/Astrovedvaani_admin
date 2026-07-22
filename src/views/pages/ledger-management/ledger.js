@@ -45,8 +45,9 @@ import moment from "moment";
 import util from "../../../utils/util";
 import { Tabs } from "antd";
 // import CalendarAvailability from "./CalendarAvailability";
- 
+
 import dayjs from "dayjs";
+import { exportTransactionsToExcel } from "../../../utils/AllExport/exportTransactionsToExcel";
 // import SessionTabs from "./sessiontab";
 
 const { TabPane } = Tabs;
@@ -87,6 +88,20 @@ export default function AllLedger() {
   ];
 
   const columns = [
+    {
+      title: "Mobile Number",
+      dataIndex: "",
+      render: (text, record) =>
+        record?.user?.mobile ? `${record?.user?.mobile}` : "N/A",
+    },
+
+    {
+      title: "Name",
+      dataIndex: "",
+      render: (text, record) =>
+        record?.user?.name ? `${record?.user?.name}` : "N/A",
+
+    },
     {
       title: "Transaction Time",
       dataIndex: "timestamp",
@@ -173,8 +188,8 @@ export default function AllLedger() {
           total: res?.pagination?.totalItems,
         });
       })
-      .catch(() => {
-        message.error("Failed to fetch data");
+      .catch((e) => {
+        message.error(e?.message||"");
       })
       .finally(() => setLoading(false));
   }
@@ -217,7 +232,15 @@ export default function AllLedger() {
           List of Transactions
         </Space>
       }
-      extra={<Row justify="end" gutter={12} align="middle"></Row>}
+      extra={
+        <Row justify="end" gutter={12} align="middle">
+          <Col>
+            <button onClick={() => exportTransactionsToExcel(data, constants)}>
+              Download Excel
+            </button>
+          </Col>
+        </Row>
+      }
     >
       <Table
         {...tableProps}
@@ -233,8 +256,8 @@ export default function AllLedger() {
 
 function Search({ qData, setQData, list, PAYMENT_STATUS, SESSION_STATUS }) {
   return (
-   <Form onSubmitCapture={() => {
-      qData.page=1 // Reset page on search
+    <Form onSubmitCapture={() => {
+      qData.page = 1 // Reset page on search
       list();
     }}>
       <Row gutter={[12, 12]}>

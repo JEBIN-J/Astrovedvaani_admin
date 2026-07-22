@@ -9,6 +9,8 @@ import WalletSection from "./WalletSection";
 import RecentUsersSection from "./RecentUsersSection";
 import RecentOrdersSection from "./RecentOrdersSection";
 import WalletLineChart from "./WalletLineChart";
+import GstSection from "./GstSection.js";
+import BalanceSection from "./Balance.js";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -47,12 +49,15 @@ const Dashboard = () => {
           communication={dashboardData?.communication?.communication}
         />
         <EarningSection earning={dashboardData?.earnings} />
-        <WalletSection wallet={dashboardData?.wallet} />
-        <WalletLineChart wallet={dashboardData?.wallet} />
+        <BalanceSection wallet={dashboardData?.wallet?.balances} currentBalance={dashboardData?.wallet?.currentBalance} />
+        <WalletSection wallet={dashboardData?.wallet?.recharge} />
+        <GstSection wallet={dashboardData?.wallet?.gst} />
+        <WalletLineChart wallet={dashboardData?.wallet?.recharge} />
         <RecentUsersSection recentUsers={dashboardData?.recentUsers} />
         <RecentOrdersSection orders={dashboardData?.recentOrders} />
       </div>
     </Spin>
+    
   );
 };
 
