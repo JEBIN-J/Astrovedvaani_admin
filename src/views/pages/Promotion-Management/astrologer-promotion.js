@@ -38,11 +38,11 @@ export default function PromotionManagement() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
 
-const [qData, setQData] = useState({
-  page: 1,
-  limit: 10,
-  total: 0,
-});
+  const [qData, setQData] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+  });
   const addModalRef = useRef();
 
   const columns = [
@@ -77,22 +77,22 @@ const [qData, setQData] = useState({
     },
   ];
 
-const list = () => {
-  setLoading(true);
+  const list = () => {
+    setLoading(true);
 
-  promotionService
-    .listPromotions(qData)
-    .then((res) => {
-      setData((res?.data || []).map((v) => ({ ...v, key: v._id })));
+    promotionService
+      .listPromotions(qData)
+      .then((res) => {
+        setData((res?.data || []).map((v) => ({ ...v, key: v._id })));
 
-      setQData((prev) => ({
-        ...prev,
-        total: res?.pagination?.totalItems || 0,
-      }));
-    })
-    .catch((e) => message.error(e?.message || "Failed to load promotions"))
-    .finally(() => setLoading(false));
-};
+        setQData((prev) => ({
+          ...prev,
+          total: res?.pagination?.totalItems || 0,
+        }));
+      })
+      .catch((e) => message.error(e?.message || "Failed to load promotions"))
+      .finally(() => setLoading(false));
+  };
 
   const handleDelete = (id) => {
     promotionService.deletePromotion(id)
@@ -100,27 +100,27 @@ const list = () => {
       .catch((err) => message.error(err?.message));
   };
 
-   const tableColumns = columns.map((item) => ({ ...item, ellipsis: false }));
-  
-    tableColumns[0].fixed = true;
-    tableColumns[tableColumns.length - 1].fixed = "right";
-  
-    const tableProps = {
-      bordered: true,
-      loading,
-      title: () => (
-        <Search
-          {...{
-            qData,
-            setQData,
-            list,
-          }}
-        />
-      ),
-      size: "small",
-      showHeader: true,
-    };
-  
+  const tableColumns = columns.map((item) => ({ ...item, ellipsis: false }));
+
+  tableColumns[0].fixed = true;
+  tableColumns[tableColumns.length - 1].fixed = "right";
+
+  const tableProps = {
+    bordered: true,
+    loading,
+    title: () => (
+      <Search
+        {...{
+          qData,
+          setQData,
+          list,
+        }}
+      />
+    ),
+    size: "small",
+    showHeader: true,
+  };
+
 
   useEffect(() => { list(); }, [qData.page, qData.limit]);
 
@@ -303,14 +303,41 @@ const PromotionForm = forwardRef(({ list }, ref) => {
                   mode="multiple"
                   loading={astrologerLoading}
                   placeholder="Select astrologers"
-                  value={(data?.astrologers || []).map(item =>
-                    typeof item === 'object' ? item._id : item
-                  )}
-                  onChange={(val) => setData({ ...data, astrologers: val })}
-                  options={astrologersList.map((user) => ({
-                    label: user?.astrologerDetails?.display_name || user?.name || "Unnamed",
-                    value: user?.astrologerDetails?._id,
-                  }))}
+                  value={
+                    (data?.astrologers || []).length === astrologersList.length &&
+                      astrologersList.length > 0
+                      ? ["ALL", ...(data?.astrologers || []).map(item =>
+                        typeof item === "object" ? item._id : item
+                      )]
+                      : (data?.astrologers || []).map(item =>
+                        typeof item === "object" ? item._id : item
+                      )
+                  }
+                  onChange={(val) => {
+                    if (val.includes("ALL")) {
+                      setData({
+                        ...data,
+                        astrologers: astrologersList.map(
+                          (user) => user?.astrologerDetails?._id
+                        ),
+                      });
+                    } else {
+                      setData({
+                        ...data,
+                        astrologers: val,
+                      });
+                    }
+                  }}
+                  options={[
+                    {
+                      label: "🌟 All Astrologers",
+                      value: "ALL",
+                    },
+                    ...astrologersList.map((user) => ({
+                      label: user?.astrologerDetails?.display_name || user?.name || "Unnamed",
+                      value: user?.astrologerDetails?._id,
+                    })),
+                  ]}
                   showSearch
                   filterOption={(input, option) =>
                     (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
@@ -364,7 +391,7 @@ function PromotionServicesTable({ services, onChange }) {
           ),
         },
         {
-          title: "Promo Rate (%)",
+          title: "Promo Rate",
           render: (_, rec, i) => (
             <Input
               type="number"
