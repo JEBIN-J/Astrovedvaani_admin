@@ -226,7 +226,7 @@ const routes = [
     ],
   },
    {
-    title: "Prmotional Management",
+    title: "Promotional Management",
     icon: CalendarOutlined,
     url: "/promotional-management",
     roles: [roles.SUPER_ADMIN, roles.ADMIN],
