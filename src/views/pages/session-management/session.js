@@ -86,7 +86,7 @@ export default function AllSession() {
     { label: "PENDING", value: constants?.sessionStatus?.PENDING },
     { label: "COMPLETED", value: constants?.sessionStatus?.COMPLETED },
     { label: "CANCELLED", value: constants?.sessionStatus?.CANCELLED },
-    // { label: "NO SHOW", value: constants?.sessionStatus?.NO_SHOW },
+    { label: "ASTROLOGER NO RESPONSE", value: constants?.sessionStatus?.ASTROLOGER_NO_RESPONSE },
     // { label: "ON GOING", value: constants?.sessionStatus?.ONGOING },
   ];
 
