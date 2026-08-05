@@ -11,6 +11,8 @@ import RecentOrdersSection from "./RecentOrdersSection";
 import WalletLineChart from "./WalletLineChart";
 import GstSection from "./GstSection.js";
 import BalanceSection from "./Balance.js";
+import RechargeCardBonusSection from "./RechargeBonusCard.js";
+import PromotionRevenueSection from "./PromotionRevenueSection.js";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -53,11 +55,13 @@ const Dashboard = () => {
         <WalletSection wallet={dashboardData?.wallet?.recharge} />
         <GstSection wallet={dashboardData?.wallet?.gst} />
         <WalletLineChart wallet={dashboardData?.wallet?.recharge} />
+        <RechargeCardBonusSection rechargeCardBonusSummary={dashboardData?.rechargeCardBonusSummary}/>
+        <PromotionRevenueSection promotionRevenue={dashboardData?.promotionRevenue}/>
         <RecentUsersSection recentUsers={dashboardData?.recentUsers} />
         <RecentOrdersSection orders={dashboardData?.recentOrders} />
-      </div>
+       </div>
     </Spin>
-    
+
   );
 };
 

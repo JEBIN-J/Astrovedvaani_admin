@@ -46,6 +46,7 @@ import PromotionManagement from "../pages/Promotion-Management/astrologer-promot
 
 import Support from "../pages/Settings/support";
 import { Rate } from "antd";
+import AppVersion from "../pages/Settings/app-ver";
 
 const roles = util.constants()?.USER?.ROLE || {};
 
@@ -453,6 +454,13 @@ const routes = [
         icon: InsertRowRightOutlined,
         url: "/gst-setting",
         component: GstSetting,
+        roles: [roles.SUPER_ADMIN, roles.ADMIN],
+      },
+        {
+        title: "App Version",
+        icon: InsertRowRightOutlined,
+        url: "/app-version",
+        component: AppVersion,
         roles: [roles.SUPER_ADMIN, roles.ADMIN],
       },
     ],
