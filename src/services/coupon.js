@@ -6,7 +6,7 @@ export default class service {
     static listCoupon(data){
         return axios.get(this.baseURL + "/coupon/fetch-all", { params: data });
     }
-
+ 
     static addCoupon(data){
         return axios.post(this.baseURL + "/coupon/add", data);
     }
@@ -30,10 +30,8 @@ export default class service {
     }
 
     static delete(id){
-    // const idArray = Array.isArray(ids) ? ids : [ids];
     return axios.delete(`${this.baseURL}/coupon/delete`, {
         params: { id },
     });
     }
-
 }
