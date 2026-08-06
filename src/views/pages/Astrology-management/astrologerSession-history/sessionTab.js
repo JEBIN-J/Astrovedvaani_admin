@@ -1,13 +1,13 @@
 import { Tabs, Card, Descriptions, Tag, Avatar, Row, Col, Tooltip } from "antd";
 import dayjs from "dayjs";
-
+import SessionChatHistory from "../../common/sessionChatHistory"; // adjust path if needed
 const { TabPane } = Tabs;
 
 function SessionHistoryTabs({ data, constants }) {
   return (
-    <Tabs defaultActiveKey="1" tabPosition="top">
+    <Tabs defaultActiveKey="1" tabPosition="top" type="card">
       {/* Session Summary */}
-      <TabPane tab="Session Summary" key="1">
+      <TabPane tab="Session Summary" key="1" >
         <Card bordered={false}>
           <Descriptions
             title="Session Details"
@@ -200,6 +200,13 @@ function SessionHistoryTabs({ data, constants }) {
           </Row>
         </Card>
       </TabPane>
+
+      {/* Chat History – only for chat mode (400) */}
+      {data?.mode === 400 && (
+        <TabPane tab="Chat History" key="4">
+          <SessionChatHistory sessionId={data?._id} />
+        </TabPane>
+      )}
     </Tabs>
   );
 }
