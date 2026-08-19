@@ -4,7 +4,7 @@ import config from "../config";
 
 const axiosInstance = axios.create({
   // baseURL: "http://192.168.0.87:5600"
-  baseURL: "http://192.168.0.88:5600",
+  baseURL: "https://api.astrovedvaani.com/",
 });
 
 axiosInstance.interceptors.request.use(
