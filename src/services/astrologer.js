@@ -16,6 +16,13 @@ export default class service {
       params: query,
     });
   }
+
+  static userBlock(userId) {
+    return axios.patch(this.baseURL + "/user/block", null, {
+      params: { userId },
+    });
+  }
+
   static delete(data) {
     return axios.delete(this.baseURL + "/user/delete", { params: data });
   }

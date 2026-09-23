@@ -170,6 +170,18 @@ export default function Astrologer() {
         ),
     },
     {
+      title: "Block",
+      dataIndex: "isBlock",
+      render: (isBlock, row) => (
+        <Switch
+          checked={isBlock}
+          onChange={() => blockHandler(row?._id)}
+          checkedChildren="Yes"
+          unCheckedChildren="No"
+        />
+      ),
+    },
+    {
       title: "Current Month Earnings",
       render: (v, row) => `₹${Number(row?.currentMonthEarning || 0).toLocaleString("en-IN") || 0}`
     },
@@ -285,6 +297,19 @@ export default function Astrologer() {
       });
   };
 
+  const blockHandler = (id) => {
+    setLoading(true);
+    servicesAstrologer
+      .userBlock(id)
+      .then((res) => {
+        message.success(res?.message);
+        list();
+        setSelected([]);
+      })
+      .catch((err) => message.error(err?.message))
+      .finally(() => setLoading(false));
+  };
+
   const tableColumns = columns.map((item) => ({ ...item, ellipsis: false }));
 
   tableColumns[0].fixed = true;
@@ -294,14 +319,22 @@ export default function Astrologer() {
     bordered: true,
     loading,
     size: "small",
-    title: () => <Search {...{ qData, setQData, list }} />,
+    title: () => (
+      <Search {...{ qData, setQData, list, VARIFICATION_STATUS }} />
+    ),
     showHeader: true,
     footer: () => <Pagination {...{ qData, setQData }} />,
   };
 
   useEffect(() => {
     list();
-  }, [qData.page, qData.limit]);
+  }, [
+    qData.page,
+    qData.limit,
+    qData.verificationStatus,
+    qData.isBlock,
+    qData.isOnline,
+  ]);
 
   useEffect(() => {
     servicesLanguage
@@ -390,7 +423,7 @@ export default function Astrologer() {
   );
 }
 
-function Search({ qData, setQData, list }) {
+function Search({ qData, setQData, list, VARIFICATION_STATUS }) {
   return (
     <Form
       onSubmitCapture={() => {
@@ -411,6 +444,51 @@ function Search({ qData, setQData, list }) {
           <Button type="primary" htmlType="submit">
             Search
           </Button>
+        </Col>
+        <Col span={6}>
+          <Select
+            allowClear
+            placeholder="Filter by Status"
+            style={{ width: "100%" }}
+            value={qData?.verificationStatus}
+            onChange={(value) =>
+              setQData({ ...qData, page: 1, verificationStatus: value })
+            }
+            options={(VARIFICATION_STATUS || []).map((item) => ({
+              label: item.label,
+              value: item.value,
+            }))}
+          />
+        </Col>
+        {/* <Col span={6}>
+          <Select
+            allowClear
+            placeholder="Filter by Block Status"
+            style={{ width: "100%" }}
+            value={qData?.isBlock}
+            onChange={(value) =>
+              setQData({ ...qData, page: 1, isBlock: value })
+            }
+            options={[
+              { label: "Blocked", value: true },
+              { label: "Unblocked", value: false },
+            ]}
+          />
+        </Col> */}
+        <Col span={6}>
+          <Select
+            allowClear
+            placeholder="Filter by Online Status"
+            style={{ width: "100%" }}
+            value={qData?.is_online}
+            onChange={(value) =>
+              setQData({ ...qData, page: 1, is_online: value })
+            }
+            options={[
+              { label: "Online", value: true },
+              { label: "Offline", value: false },
+            ]}
+          />
         </Col>
       </Row>
     </Form>
@@ -449,7 +527,11 @@ const AddForm = forwardRef(
         setActiveTab(hasId ? "1" : "0");
         setData(
           dt
-            ? { ...dt?.astrologerDetails, gender: dt?.gender }
+            ? {
+                ...dt?.astrologerDetails,
+                gender: dt?.gender,
+                isBlock: dt?.isBlock,
+              }
             : { role: astrologerConstants?.role },
         );
 
@@ -775,6 +857,18 @@ const AddForm = forwardRef(
                         onChange={(checked) =>
                           setData({ ...data, is_online: checked })
                         }
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Form.Item label="Block Astrologer" valuePropName="checked">
+                      <Switch
+                        checked={data?.isBlock}
+                        onChange={(checked) =>
+                          setData({ ...data, isBlock: checked })
+                        }
+                        checkedChildren="Blocked"
+                        unCheckedChildren="Unblocked"
                       />
                     </Form.Item>
                   </Col>
