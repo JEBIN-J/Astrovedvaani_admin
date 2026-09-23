@@ -440,11 +440,7 @@ function Search({ qData, setQData, list, VARIFICATION_STATUS }) {
             allowClear
           />
         </Col>
-        <Col span={3}>
-          <Button type="primary" htmlType="submit">
-            Search
-          </Button>
-        </Col>
+
         <Col span={6}>
           <Select
             allowClear
@@ -489,6 +485,11 @@ function Search({ qData, setQData, list, VARIFICATION_STATUS }) {
               { label: "Offline", value: false },
             ]}
           />
+        </Col>
+           <Col span={3}>
+          <Button type="primary" htmlType="submit">
+            Search
+          </Button>
         </Col>
       </Row>
     </Form>
