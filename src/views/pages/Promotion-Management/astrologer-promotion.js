@@ -401,6 +401,17 @@ function PromotionServicesTable({ services, onChange }) {
           ),
         },
         {
+          title: "Promotional minutes",
+          render: (_, rec, i) => (
+            <Input
+              type="number"
+              min={0}
+              value={rec.promotional_minutes}
+              onChange={(e) => handleChange(i, "promotional_minutes", Number(e.target.value))}
+            />
+          ),
+        },
+        {
           title: "Commission (%)",
           render: (_, rec, i) => (
             <Input
@@ -429,6 +440,7 @@ function PromotionServicesTable({ services, onChange }) {
               {
                 service_type: undefined,
                 promotional_rate: "",
+                promotional_minutes: "",
                 commission_pct: "",
               },
             ])
